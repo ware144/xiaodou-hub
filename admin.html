@@ -1,0 +1,2230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>管理后台 · 小豆互助站</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" />
+<link rel="stylesheet" href="styles.css?v=48" />
+<style>
+  .adm-wrap { max-width: 1080px; margin: 0 auto; padding: 22px 22px 70px; position: relative; z-index: 1; }
+  .adm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .adm-head h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+  .adm-head .tools { display: flex; align-items: center; gap: 8px; }
+  .adm-back { font-size: 13px; color: var(--muted); text-decoration: none; }
+  .adm-back:hover { color: var(--blue); }
+  .adm-gate { max-width: 460px; margin: 12vh auto 0; background: #fff; border: 1px solid var(--line);
+              border-radius: 16px; padding: 26px; box-shadow: 0 20px 50px -34px rgba(15, 30, 60, .45); }
+  .adm-gate h2 { font-size: 17px; margin: 0 0 6px; }
+  .adm-gate p { color: var(--muted); font-size: 13px; margin: 0 0 16px; line-height: 1.6; }
+  .adm-gate input { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
+                    font-size: 14px; font-family: inherit; }
+  .adm-gate input:focus { outline: 2px solid rgba(37, 99, 235, .18); border-color: var(--blue); }
+  .adm-gate .primary-btn { margin-top: 14px; width: 100%; }
+  .adm-err { color: #c0392b; font-size: 12.5px; margin-top: 10px; }
+  .adm-panel[hidden] { display: none; }
+  .adm-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .adm-stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .adm-stat span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .adm-stat b { font-size: 22px; font-weight: 700; }
+  .adm-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .adm-bar-tight { margin-bottom: 10px; }
+  .adm-check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+  .adm-check input { width: 14px; height: 14px; accent-color: var(--blue); cursor: pointer; }
+  .adm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .adm-chip { appearance: none; border: 1px solid var(--line); background: #fff; color: var(--muted);
+              padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-family: inherit; cursor: pointer;
+              max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-chip.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .adm-grace { gap: 6px; }
+  .adm-grace input { width: 62px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 7px;
+                     font-size: 12.5px; font-family: inherit; color: #33415c; }
+  .adm-wm input[type="text"] { width: 168px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px;
+                               font-size: 13px; font-family: inherit; color: #33415c; }
+  .adm-wm input[type="number"] { width: 74px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px;
+                                 font-size: 12.5px; font-family: inherit; color: #33415c; }
+  .adm-tab { appearance: none; border: 1px solid var(--line); background: #fff; color: var(--muted);
+             padding: 6px 12px; border-radius: 999px; font-size: 13px; font-family: inherit; cursor: pointer; }
+  .adm-tab.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .adm-bar .adm-right { margin-left: auto; display: flex; gap: 8px; }
+  .adm-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px;
+               overflow: hidden; box-shadow: 0 1px 0 rgba(15, 30, 60, .04); font-size: 13px; }
+  .adm-table th, .adm-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .adm-table th { background: #f6f8fc; font-weight: 600; color: #33415c; white-space: nowrap; }
+  .adm-table code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: .04em; }
+  .adm-empty { padding: 26px; text-align: center; color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: 12px; }
+  .adm-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .adm-tag.available { background: #e6f6ea; color: #1e7c3c; }
+  .adm-tag.used, .adm-tag.expired { background: #f1f1f3; color: #6b7280; }
+  .adm-act { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .adm-codes { max-width: 210px; }
+  .adm-codes.muted { color: var(--muted); }
+  .adm-code { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+              font-size: 12px; padding: 1px 6px; border-radius: 6px; margin: 1px 3px 1px 0; white-space: nowrap; }
+  .adm-code.got { background: #eaf1ff; color: #2f65e3; border: 1px solid #cfdefb; }
+  .adm-code.gave { background: #e9f7ee; color: #1e7c3c; border: 1px solid #c9ecd5; }
+  .adm-mini { appearance: none; border: 1px solid var(--line); background: #fff; border-radius: 7px;
+              padding: 3px 9px; font-size: 12px; font-family: inherit; color: #33415c; cursor: pointer; }
+  .adm-mini:hover { border-color: var(--blue); color: var(--blue); }
+  .adm-mini:disabled { opacity: .55; cursor: default; }
+  .adm-mini.danger:hover { border-color: #c0392b; color: #c0392b; }
+  .adm-sec { margin-top: 26px; }
+  .adm-sec h2 { font-size: 15px; margin: 0 0 4px; }
+  .adm-sec p.hint { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+  .adm-report { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+                margin-bottom: 8px; font-size: 13px; }
+  .adm-report .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .adm-report .reason { color: #c0392b; font-weight: 600; }
+  .adm-report .note { color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .adm-mask { position: fixed; inset: 0; background: rgba(8, 20, 40, .46); display: flex; align-items: center;
+              justify-content: center; padding: 20px; z-index: 60; }
+  .adm-mask[hidden] { display: none; }
+  .adm-dialog { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 420px;
+                box-shadow: 0 30px 60px -32px rgba(10, 25, 50, .5); }
+  .adm-dialog h3 { margin: 0 0 8px; font-size: 16px; }
+  .adm-dialog p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 14px; }
+  .adm-dialog input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
+                      font-size: 14px; font-family: inherit; margin-bottom: 8px; }
+  .adm-dialog input:focus { outline: 2px solid rgba(37, 99, 235, .18); border-color: var(--blue); }
+  .adm-dialog .err { color: #c0392b; font-size: 12.5px; margin: 0 0 8px; }
+  .adm-dialog .seg { font-size: 12px; color: #6b7280; margin: -2px 0 10px; }
+  .adm-dialog .foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .adm-dialog .foot .primary-btn { padding: 9px 16px; }
+  @media (max-width: 760px) {
+    .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ================= 新版外壳：侧边栏 + 顶栏 + 卡片式内容 ================= */
+
+  body { background: #f4f6fb !important; }
+
+  .adm-shell {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+  }
+
+  /* ---------- 侧边栏 ---------- */
+  .adm-side {
+    width: 224px;
+    flex: 0 0 224px;
+    background: #131c30;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 40;
+  }
+
+  .adm-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 16px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+  }
+  .adm-logo-ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #4f8ef7, #2f65e3 55%, #224bc0);
+    box-shadow: 0 4px 12px rgba(47, 101, 227, .45);
+    flex: 0 0 auto;
+  }
+  .adm-logo-tx b { display: block; font-size: 14px; color: #fff; letter-spacing: .01em; }
+  .adm-logo-tx i { display: block; font-size: 11px; font-style: normal; color: #7f8ba5; margin-top: 1px; }
+
+  .adm-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 10px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .adm-nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #a9b5cc;
+    font-size: 13.5px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    transition: background .14s ease, color .14s ease;
+  }
+  .adm-nav button .ic {
+    width: 16px;
+    font-size: 13px;
+    text-align: center;
+    opacity: .8;
+    flex: 0 0 auto;
+  }
+  .adm-nav button:hover { background: rgba(255, 255, 255, .07); color: #e8eefb; }
+  .adm-nav button.on {
+    background: linear-gradient(135deg, #3f7df0, #2f65e3);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(47, 101, 227, .38);
+  }
+  .adm-nav button.on .ic { opacity: 1; }
+
+  .nav-dot {
+    margin-left: auto;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 11px;
+    line-height: 17px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .nav-dot[hidden] { display: none; }
+
+  .adm-side-foot {
+    padding: 12px 16px 16px;
+    border-top: 1px solid rgba(255, 255, 255, .07);
+  }
+  .adm-side-foot a { color: #8b97b0; font-size: 12.5px; text-decoration: none; }
+  .adm-side-foot a:hover { color: #cfd9ea; }
+
+  /* ---------- 右侧主区 ---------- */
+  .adm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  .adm-top {
+    height: 56px;
+    flex: 0 0 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    background: #fff;
+    border-bottom: 1px solid #e8ecf4;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .adm-burger {
+    display: none;
+    border: 1px solid #e4e9f2;
+    background: #fff;
+    border-radius: 7px;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    color: #5b6478;
+    cursor: pointer;
+  }
+
+  .adm-crumb { flex: 1; min-width: 0; }
+  .adm-crumb b { font-size: 14.5px; color: #1b2333; font-weight: 600; }
+
+  .adm-user { display: flex; align-items: center; gap: 10px; position: relative; }
+  .adm-badge {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    color: #2f65e3;
+    background: #eaf1ff;
+    font-weight: 600;
+  }
+  .adm-user-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #e4e9f2;
+    border-radius: 8px;
+    background: #fff;
+    color: #2b3446;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .adm-user-btn .car { color: #98a2b5; font-size: 11px; }
+
+  .adm-menu {
+    position: absolute;
+    right: 0;
+    top: 44px;
+    min-width: 148px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #e4e9f2;
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(23, 34, 56, .12);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .adm-menu[hidden] { display: none; }
+  .adm-menu button,
+  .adm-menu a {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    color: #2b3446;
+    font-size: 13px;
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .adm-menu button:hover,
+  .adm-menu a:hover { background: #f2f5fb; }
+  .adm-menu .danger { color: #d43f3f; }
+
+  /* ---------- 内容区 ---------- */
+  .adm-content { padding: 18px 20px 40px; }
+
+  .pg { display: none; }
+  .pg.on { display: block; }
+
+  .pg-card {
+    background: #fff;
+    border: 1px solid #eaeef6;
+    border-radius: 12px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 1px 3px rgba(23, 34, 56, .04);
+  }
+
+  .pg-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 13px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #f0f3f9;
+  }
+  .pg-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1b2333;
+    letter-spacing: .01em;
+  }
+  .pg-head h2 span { font-weight: 400 !important; }
+  .pg-sub { font-size: 12px; color: #98a2b5; }
+
+  /* 统计卡：参考图那种小格 */
+  .adm-stats {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .adm-stat {
+    background: #f8fafd;
+    border: 1px solid #eef2f8;
+    border-radius: 9px;
+    padding: 13px 14px;
+  }
+  .adm-stat span { font-size: 12px; color: #8a94a8; }
+  .adm-stat b { display: block; margin-top: 5px; font-size: 21px; color: #1b2333; letter-spacing: -.02em; }
+
+  /* 筛选条 */
+  .adm-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    background: #f8fafd;
+    border: 1px solid #eef2f8;
+    border-radius: 9px;
+    margin-bottom: 14px;
+  }
+  .adm-bar-tight { padding: 8px 10px; }
+
+  /* 表格 */
+  .adm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .adm-table th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 12.5px;
+    color: #7c8699;
+    background: #f8fafd;
+    padding: 10px 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #eef2f8;
+  }
+  .adm-table th:first-child { border-radius: 8px 0 0 8px; }
+  .adm-table th:last-child { border-radius: 0 8px 8px 0; }
+  .adm-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #f2f5fa;
+    color: #2b3446;
+    vertical-align: middle;
+  }
+  .adm-table tbody tr:hover td { background: #fafcff; }
+
+  .adm-empty {
+    padding: 42px 12px;
+    text-align: center;
+    color: #a6afc0;
+    font-size: 13px;
+  }
+
+  /* 登录框 */
+  .adm-gate {
+    max-width: 420px;
+    margin: 12vh auto 0;
+    background: #fff;
+    border: 1px solid #eaeef6;
+    border-radius: 12px;
+    padding: 26px 24px;
+    box-shadow: 0 8px 30px rgba(23, 34, 56, .07);
+  }
+
+  /* ---------- 客服聊天页 ---------- */
+  .pg-chat .pg-head { margin-bottom: 0; }
+
+  .chat-wrap {
+    display: flex;
+    gap: 0;
+    height: calc(100vh - 220px);
+    min-height: 420px;
+    border: 1px solid #eef2f8;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 13px;
+  }
+
+  .chat-side {
+    width: 246px;
+    flex: 0 0 246px;
+    border-right: 1px solid #eef2f8;
+    display: flex;
+    flex-direction: column;
+    background: #fbfcfe;
+  }
+  .chat-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid #eef2f8;
+    font-size: 12.5px;
+    color: #8a94a8;
+  }
+  .chat-threads { flex: 1; overflow-y: auto; }
+  .chat-threads[hidden] { display: none; }
+
+  .ct-item {
+    padding: 11px 13px;
+    border-bottom: 1px solid #f2f5fa;
+    cursor: pointer;
+    background: #fff;
+    position: relative;
+  }
+  .ct-item:hover { background: #f6f9ff; }
+  .ct-item.on { background: #eef4ff; box-shadow: inset 3px 0 0 #2f65e3; }
+  .ct-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .ct-name { font-size: 13px; font-weight: 600; color: #1b2333; }
+  .ct-time { font-size: 11px; color: #a6afc0; flex: 0 0 auto; }
+  .ct-last {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #7c8699;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ct-meta { margin-top: 4px; font-size: 11px; color: #a6afc0; display: flex; gap: 6px; }
+  .ct-unread {
+    position: absolute;
+    right: 12px;
+    bottom: 11px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 11px;
+    line-height: 17px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #fff; }
+  .chat-main-head {
+    padding: 10px 16px;
+    border-bottom: 1px solid #eef2f8;
+    font-size: 13px;
+    color: #2b3446;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+  }
+  .chat-main-head .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #eef4ff;
+    color: #2f65e3;
+  }
+  .chat-main-head .tag.closed { background: #f1f2f5; color: #8a94a8; }
+
+  .chat-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #fbfcfe;
+  }
+  .chat-log-empty { margin: auto; color: #a6afc0; font-size: 13px; }
+
+  .cm { max-width: 76%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  .cm.visitor { align-self: flex-start; background: #fff; border: 1px solid #eef2f8; color: #2b3446; border-bottom-left-radius: 4px; }
+  .cm.admin { align-self: flex-end; background: #2f65e3; color: #fff; border-bottom-right-radius: 4px; }
+  .cm-at { align-self: center; font-size: 11px; color: #a6afc0; }
+
+  .chat-reply {
+    border-top: 1px solid #eef2f8;
+    padding: 10px 14px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: #fff;
+  }
+  .chat-reply textarea {
+    flex: 1;
+    resize: none;
+    padding: 9px 11px;
+    border: 1px solid #e4e9f2;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #2b3446;
+    background: #fbfcfe;
+    outline: none;
+  }
+  .chat-reply textarea:focus { border-color: #9db8f5; background: #fff; }
+  .chat-reply-act { display: flex; flex-direction: column; gap: 6px; }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 980px) {
+    .adm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 820px) {
+    .adm-shell { display: block; }
+    .adm-side {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-100%);
+      transition: transform .2s ease;
+      box-shadow: 0 0 40px rgba(0, 0, 0, .3);
+    }
+    .adm-side.open { transform: translateX(0); }
+    .adm-burger { display: block; }
+    .adm-content { padding: 14px 12px 32px; }
+    .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pg-card { padding: 14px 12px 16px; }
+    .chat-wrap { flex-direction: column; height: auto; }
+    .chat-side { width: 100%; flex: none; max-height: 220px; border-right: none; border-bottom: 1px solid #eef2f8; }
+    .chat-main { height: 60vh; }
+  }
+
+  /* ---- 表格：宽屏铺满、列对齐、窄处横滚，操作按钮不竖排 ---- */
+  .tbl-scroll { width: 100%; overflow-x: auto; border-radius: 10px; }
+  .tbl-scroll::-webkit-scrollbar { height: 8px; }
+  .tbl-scroll::-webkit-scrollbar-thumb { background: #d3dae8; border-radius: 4px; }
+  .tbl-scroll { width: 100%; }
+  .adm-table th, .adm-table td { padding: 9px 10px; }
+  .adm-table td { font-size: 12.5px; }
+  .adm-table td { white-space: nowrap; }
+  .adm-table td.cell-long { white-space: normal; }
+  .cl-md, .cl-sm { display: inline-block; white-space: normal; line-height: 1.55; vertical-align: top; word-break: break-word; }
+  .cl-md { max-width: 280px; }
+  .cl-sm { max-width: 170px; }
+  .adm-table td.cell-city { max-width: 216px; }
+  .cl-city { display: inline-block; max-width: 196px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; vertical-align: middle; cursor: pointer; }
+  .cl-city:hover { color: #2f65e3; text-decoration: underline dotted; }
+  .cl-lock::after { content: "✎"; font-size: 10px; margin-left: 3px; color: #2f65e3; opacity: .7; }
+  #metaTable { min-width: 700px; }
+  .adm-table td.cell-time { color: #6b7688; font-size: 12.5px; }
+  .adm-table td.cell-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .adm-table td.cell-ops { white-space: nowrap; }
+
+  /* ---- 水印：一个框，回车即存 ---- */
+  .wm-box { border: 1px solid #e6ecf5; background: #f8fafd; border-radius: 10px; padding: 12px; }
+  .wm-box textarea {
+    width: 100%; box-sizing: border-box; resize: vertical; min-height: 58px;
+    border: 1px solid #dde4ef; background: #fff; border-radius: 8px;
+    padding: 10px 12px; font-size: 13.5px; line-height: 1.7; color: #1f2733;
+    font-family: inherit; outline: none;
+  }
+  .wm-box textarea:focus { border-color: #2f65e3; box-shadow: 0 0 0 3px rgba(47, 101, 227, .1); }
+  .wm-foot { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .wm-tip { color: #8a94a6; font-size: 12px; }
+  .wm-tip.ok { color: #15a06a; }
+  @media (max-width: 720px) {
+    .wm-foot { flex-wrap: wrap; }
+  }
+
+  /* 表格按容器宽度铺，短列不换行、长列换行；再窄就横滚 */
+  .tbl-scroll .adm-table { width: 100%; min-width: 0; table-layout: auto; }
+  .adm-table td.cell-ops { white-space: nowrap; }
+  .adm-table td.cell-ops .adm-act { display: flex; flex-wrap: nowrap; gap: 6px; }
+
+  /* ---- 仪表盘图表 ---- */
+  .pg-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .pg-charts .pg-card { margin: 0; }
+  @media (max-width: 1080px) { .pg-charts { grid-template-columns: 1fr; } }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: #6b7688; margin: 2px 0 6px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  .chart-box { width: 100%; }
+  .chart-box canvas { width: 100%; display: block; }
+.dev-model { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 5px;
+  background: #eef2fb; color: #3d5680; font-size: 11px; line-height: 1.5; vertical-align: middle;
+  white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="adm-shell">
+  <aside class="adm-side" id="admSide">
+    <div class="adm-logo">
+      <span class="adm-logo-ic">豆</span>
+      <div class="adm-logo-tx"><b>小豆互助</b><i>管理后台</i></div>
+    </div>
+    <nav class="adm-nav" id="admNav">
+      <button data-pg="dash" class="on" type="button"><span class="ic">▤</span>仪表盘</button>
+      <button data-pg="codes" type="button"><span class="ic">▦</span>邀请码管理</button>
+      <button data-pg="requests" type="button"><span class="ic">✉</span>发码申请<b class="nav-dot" id="navReq" hidden></b></button>
+      <button data-pg="chat" type="button"><span class="ic">◌</span>客服聊天<b class="nav-dot" id="navChat" hidden></b></button>
+      <button data-pg="ledger" type="button"><span class="ic">⇄</span>接力账本</button>
+      <button data-pg="reports" type="button"><span class="ic">!</span>待处理举报<b class="nav-dot" id="navRep" hidden></b></button>
+      <button data-pg="meta" type="button"><span class="ic">◎</span>设备档案</button>
+      <button data-pg="rejects" type="button"><span class="ic">⊘</span>被拒收录</button>
+      <button data-pg="watermark" type="button"><span class="ic">◍</span>页面水印</button>
+    </nav>
+    <div class="adm-side-foot"><a href="./">← 返回首页</a></div>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-top">
+      <button class="adm-burger" id="admBurger" type="button" aria-label="菜单">≡</button>
+      <div class="adm-crumb"><b id="pgTitle">仪表盘</b></div>
+      <div class="adm-user">
+        <span class="adm-badge">管理员</span>
+        <button class="adm-user-btn" id="userBtn" type="button">wuhao <span class="car">⌄</span></button>
+        <div class="adm-menu" id="userMenu" hidden>
+          <button id="passBtn" type="button" hidden>改密码</button>
+          <a href="./">返回首页</a>
+          <button id="logoutBtn" type="button" class="danger" hidden>退出登录</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="adm-gate" id="gate">
+      <h2>输入管理密码</h2>
+      <p>密码校验在服务端，浏览器里只留一个本次会话的通行凭证，关掉标签页就失效。</p>
+      <input id="keyInput" type="password" placeholder="管理密码" spellcheck="false" autocomplete="off" />
+      <button class="primary-btn" id="enterBtn" type="button">进入</button>
+      <p class="adm-err" id="gateErr" hidden></p>
+    </div>
+
+    <div class="adm-content" id="panel" hidden>
+      <section class="pg on" data-pg="dash">
+        <div class="pg-card">
+          <div class="pg-head"><h2>仪表盘</h2><span class="pg-sub">数据每次进入后台时刷新</span></div>
+<div class="adm-stats">
+      <div class="adm-stat"><span>累计发放</span><b id="sIssued">–</b></div>
+      <div class="adm-stat"><span>当前可揭</span><b id="sAvailable">–</b></div>
+      <div class="adm-stat"><span>今日揭晓</span><b id="sRevealToday">–</b></div>
+      <div class="adm-stat"><span>欠码未回填</span><b id="sPending">–</b></div>
+      <div class="adm-stat"><span>待处理举报</span><b id="sReports">–</b></div>
+      <div class="adm-stat"><span>今日被拒</span><b id="sRejects">–</b></div>
+    </div>
+        </div>
+            <div class="pg-charts">
+        <div class="pg-card">
+          <div class="pg-head"><h2>近 7 天走势</h2><span class="pg-sub">揭晓 / 发布 / 申请</span></div>
+          <div class="legend">
+            <span><i style="background:#2f65e3"></i>揭晓</span>
+            <span><i style="background:#15a06a"></i>发布</span>
+            <span><i style="background:#f0a020"></i>申请</span>
+          </div>
+          <div class="chart-box"><canvas id="chartLine" data-h="190"></canvas></div>
+        </div>
+        <div class="pg-card">
+          <div class="pg-head"><h2>每天来的设备</h2><span class="pg-sub">按第一次访问算</span></div>
+          <div class="legend"><span><i style="background:#5b8def"></i>新设备</span></div>
+          <div class="chart-box"><canvas id="chartBar" data-h="190"></canvas></div>
+        </div>
+      </div>
+
+      <div class="pg-card">
+          <div class="pg-head"><h2>库里的表</h2><span class="pg-sub">一共 11 张，按记录数排</span></div>
+          <div class="tbl-scroll fit">
+            <table class="adm-table" id="tblTable">
+              <thead><tr><th>表</th><th>中文名</th><th>记录数</th><th>这张表干什么的</th></tr></thead>
+              <tbody id="tblBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      
+
+      <section class="pg" data-pg="codes">
+        <div class="pg-card">
+          <div class="pg-head"><h2>邀请码管理</h2><span class="pg-sub">列表零明文，明文只在码表和领取后出现</span></div>
+    <div class="adm-bar">
+      <button class="adm-tab on" data-status="all" type="button">全部</button>
+      <button class="adm-tab" data-status="available" type="button">可揭晓</button>
+      <button class="adm-tab" data-status="closed" type="button">已用完 / 已下架</button>
+      <div class="adm-right">
+        <button class="adm-mini" id="reloadBtn" type="button">重载</button>
+        <button class="adm-mini danger" id="purgeBtn" type="button">清理不合规的码</button>
+        <button class="adm-mini danger" id="clearBtn" type="button">清空全部码</button>
+      </div>
+    </div>
+
+    <div class="tbl-scroll">
+      <table class="adm-table" id="codeTable">
+      <thead>
+        <tr>
+          <th>邀请码</th><th>状态</th><th>剩余 / 总</th><th>顺位</th><th>已揭</th><th>发布时间</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="codeBody"></tbody>
+    </table>
+      </div>
+    <div class="adm-empty" id="codeEmpty" hidden>这个筛选下没有码。</div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="requests">
+        <div class="pg-card">
+          <div class="pg-head"><h2>发码申请 <span id="reqCount" style="color:var(--muted);font-weight:400"></span></h2></div>
+<p class="hint">
+        现在出的不是「点一下自动给码」，而是想拿码的人先留个能联系上的方式，你核对完再私发。
+        点「发码」会自动从池子里取顺位最前的一个码（标成已用、记进领取记录），然后弹出明文给你复制去发。
+        池子里没码就发不出去，先让人放一个进来。
+      </p>
+      <div class="adm-bar adm-bar-tight">
+        <label class="adm-check adm-grace">
+          出码方式
+          <span id="modeNow" class="adm-tag available">人工发码</span>
+          <button class="adm-mini" id="modeToggle" type="button">切回自动揭晓</button>
+        </label>
+        <div class="adm-right">
+          <button class="adm-mini" id="reqReload" type="button">刷新申请</button>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+      <table class="adm-table" id="reqTable">
+        <thead>
+          <tr><th>时间</th><th>设备</th><th>揭 / 回 / 欠</th><th>联系方式</th><th>留言</th><th>操作</th></tr>
+        </thead>
+        <tbody id="reqBody"></tbody>
+      </table>
+      </div>
+      <div class="adm-empty" id="reqEmpty" hidden>现在没人申请，池子安静着。</div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="chat">
+        <div class="pg-card pg-chat">
+          <div class="pg-head"><h2>客服聊天</h2><span class="pg-sub">访客在首页右下角发消息，这里回</span></div>
+          <div class="chat-wrap">
+            <div class="chat-side">
+              <div class="chat-side-head">
+                <span>会话</span>
+                <button class="adm-mini" id="chatReload" type="button">刷新</button>
+              </div>
+              <div class="chat-threads" id="chatThreads"></div>
+              <div class="adm-empty" id="chatEmpty" hidden>还没有人发消息。</div>
+            </div>
+            <div class="chat-main">
+              <div class="chat-main-head" id="chatMainHead">左边挑一个会话</div>
+              <div class="chat-log" id="chatLog">
+                <div class="chat-log-empty">点左边任意一条，查看对话并回复。</div>
+              </div>
+              <div class="chat-reply">
+                <textarea id="chatReplyInput" rows="2" maxlength="500" placeholder="回复内容…"></textarea>
+                <div class="chat-reply-act">
+                  <button class="adm-mini" id="chatCloseBtn" type="button" hidden>结束会话</button>
+                  <button class="primary-btn" id="chatSendBtn" type="button" disabled>发送</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="ledger">
+        <div class="pg-card">
+          <div class="pg-head"><h2>接力账本 <span id="ledgerCount" style="color:var(--muted);font-weight:400"></span></h2></div>
+<p class="hint">
+        按设备指纹统计（浏览器本地算的匿名 ID，不记 IP、不记姓名、不可反查真人）：
+        揭晓几个、回填几个、欠几个，欠码的排最前。中间两列是这个设备「揭走了哪些码」「放回来哪些码」，
+        两边对不上就是欠着的那一条。限制后这人再点「揭晓」会被直接拒绝。
+      </p>
+      <div class="adm-bar adm-bar-tight">
+        <label class="adm-check"><input type="checkbox" id="ledgerOnly" /> 只看欠码的</label>
+        <label class="adm-check adm-grace">
+          超时未回填自动限制
+          <input id="graceInput" type="number" min="0" max="1440" step="5" />
+          分钟（0 = 关）
+          <button class="adm-mini" id="graceSave" type="button">保存</button>
+        </label>
+        <div class="adm-right">
+          <button class="adm-mini" id="ledgerReload" type="button">刷新账本</button>
+          <button class="adm-mini" id="ledgerExport" type="button">导出 CSV</button>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+      <table class="adm-table" id="ledgerTable">
+        <thead>
+          <tr>
+            <th>设备指纹</th><th>揭走的码</th><th>放回的码</th><th>揭 / 回</th><th>欠</th><th>最后活跃</th><th>状态</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+      </div>
+      <div class="adm-empty" id="ledgerEmpty" hidden>还没有人揭晓过，账本是空的。</div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="reports">
+        <div class="pg-card">
+          <div class="pg-head"><h2>待处理举报 <span id="reportCount" style="color:var(--muted);font-weight:400"></span></h2></div>
+<p class="hint">用户揭晓后发现码无效 / 已被用 / 信息不对，会落到这里。处理完从列表消失。</p>
+      <div class="tbl-scroll">
+        <table class="adm-table" id="reportTable">
+          <thead><tr><th>原因</th><th>邀请码</th><th>备注</th><th>时间</th><th>操作</th></tr></thead>
+          <tbody id="reportList"></tbody>
+        </table>
+      </div>
+      <div class="adm-empty" id="reportEmpty" hidden>没有待处理举报。</div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="meta">
+        <div class="pg-card">
+          <div class="pg-head"><h2>设备档案 <span id="metaCount" style="color:var(--muted);font-weight:400"></span></h2></div>
+<p class="hint">
+        每台设备最近一次来访记下的 IP、机型和浏览器。IP 只在这里出现，首页公示只放省份 + 前两段。
+        进这一页会自动把还没城市的设备送去解析（走公开的 IP 归属地接口，中国 IP 先查国内库 zxinc，再 ipwho.is、ipapi.co 兜底）并写回库里，不用再手点。
+        国内只精确到省：市级出口常挂在省会（甘肃全省走兰州出口），写「兰州」反而误导，所以这里统一到省。
+        觉得不对就点归属地手动改 —— 改过的带 ✎，自动解析不再覆盖。
+      </p>
+      <div class="adm-bar adm-bar-tight">
+        <div class="adm-right">
+          <button class="adm-mini" id="metaReload" type="button">刷新档案</button>
+          <button class="adm-mini" id="metaCity" type="button">重新解析</button>
+        </div>
+      </div>
+      <p class="hint" id="metaCityTip" hidden></p>
+      <div class="tbl-scroll">
+      <table class="adm-table" id="metaTable">
+        <thead>
+          <tr><th>设备 / 机型</th><th>归属地</th><th>IP</th><th>浏览器</th><th>最后活跃（来访）</th></tr>
+        </thead>
+        <tbody id="metaBody"></tbody>
+      </table>
+      </div>
+      <div class="adm-empty" id="metaEmpty" hidden>还没有设备档案，等有人来过才有。</div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="rejects">
+        <div class="pg-card">
+          <div class="pg-head"><h2>被拒收录 <span id="rejCount" style="color:var(--muted);font-weight:400"></span></h2></div>
+<p class="hint">
+        提交了但不符合收录规则的码，自动记在这里（只留 7 天）。用来判断规则有没有误杀真码：
+        某条原因下如果全是长得像真的码，说明那条定得太严，放宽就行。
+      </p>
+      <div class="adm-bar adm-bar-tight">
+        <div class="adm-chips" id="rejChips"></div>
+        <div class="adm-right">
+          <button class="adm-mini" id="rejReload" type="button">刷新</button>
+          <button class="adm-mini danger" id="rejClear" type="button">清空日志</button>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+      <table class="adm-table" id="rejTable">
+        <thead>
+          <tr><th>提交的码</th><th>为什么不收</th><th>设备</th><th>时间</th></tr>
+        </thead>
+        <tbody id="rejBody"></tbody>
+      </table>
+      </div>
+      <div class="adm-empty" id="rejEmpty" hidden>还没有被拒的记录。</div>
+        </div>
+      </section>
+
+      <section class="pg" data-pg="watermark">
+        <div class="pg-card">
+          <div class="pg-head"><h2>页面水印</h2></div>
+<p class="hint">
+        首页那层斜向水印的文字和深浅，改完就生效，访客刷新页面就变，不用重新部署。
+        框里最多写两行（每行 40 字内），<b>按回车直接保存</b>；要换行用 Shift + 回车。
+      </p>
+      <div class="wm-box">
+        <textarea id="wmText" rows="2" maxlength="83" spellcheck="false"
+          placeholder="自觉回填邀请码 有点素质&#10;拿码不回 · 限制设备使用本站"></textarea>
+        <input id="wmLine1" type="hidden" />
+        <input id="wmLine2" type="hidden" />
+        <div class="wm-foot">
+          <label class="adm-check adm-wm">透明度
+            <input id="wmOpacity" type="number" min="0" max="0.35" step="0.01" />
+          </label>
+          <span class="wm-tip" id="wmTip">回车保存</span>
+          <div class="adm-right">
+            <button class="adm-mini" id="wmReset" type="button">恢复默认</button>
+            <button class="adm-mini" id="wmSave" type="button">保存水印</button>
+          </div>
+        </div>
+      </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="adm-mask" id="confirmMask" hidden>
+  <div class="adm-dialog" role="dialog" aria-modal="true">
+    <h3 id="confirmTitle">确认</h3>
+    <p id="confirmDesc"></p>
+    <div class="foot">
+      <button class="adm-mini" id="confirmCancel" type="button">取消</button>
+      <button class="primary-btn" id="confirmOk" type="button">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="adm-mask" id="passMask" hidden>
+  <div class="adm-dialog" role="dialog" aria-modal="true">
+    <h3>改管理密码</h3>
+    <p>改完旧密码立刻失效，只有新密码能进后台。至少 8 位，建议字母加数字。</p>
+    <input id="newPass" type="password" placeholder="新密码（≥8 位）" autocomplete="new-password" />
+    <input id="newPass2" type="password" placeholder="再输一次" autocomplete="new-password" />
+    <div class="seg" id="passSeg"></div>
+    <p class="err" id="passErr" hidden></p>
+    <div class="foot">
+      <button class="adm-mini" id="passCancel" type="button">取消</button>
+      <button class="primary-btn" id="passSave" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  const CFG = Object.assign({ supabaseUrl: "", supabaseKey: "" }, window.HUB_CONFIG || {});
+  const KEY_STORE = "xd:admin:key";
+  const $ = (s) => document.querySelector(s);
+  let listKey = sessionStorage.getItem(KEY_STORE) || "";
+  let status = "all";
+  let cards = [];
+
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  async function rpc(fn, body) {
+    const res = await fetch(CFG.supabaseUrl + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: CFG.supabaseKey,
+        Authorization: "Bearer " + CFG.supabaseKey,
+      },
+      body: JSON.stringify(body || {}),
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    if (!res.ok) throw new Error((data && (data.message || data.hint)) || ("请求失败 " + res.status));
+    return data;
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return "–";
+    const d = new Date(iso);
+    const pad = (n) => String(n).padStart(2, "0");
+    return (d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  /* ---------------- 页面内确认框（不用原生 confirm） ---------------- */
+  let confirmCb = null;
+  function askConfirm(title, desc, okText, cb) {
+    $("#confirmTitle").textContent = title;
+    $("#confirmDesc").textContent = desc;
+    $("#confirmOk").textContent = okText || "确认";
+    confirmCb = cb;
+    $("#confirmMask").hidden = false;
+  }
+  function closeConfirm() {
+    $("#confirmMask").hidden = true;
+    confirmCb = null;
+  }
+  $("#confirmCancel").addEventListener("click", closeConfirm);
+  $("#confirmMask").addEventListener("click", (e) => { if (e.target.id === "confirmMask") closeConfirm(); });
+  $("#confirmOk").addEventListener("click", async () => {
+    const cb = confirmCb;
+    if (!cb) return;
+    const btn = $("#confirmOk");
+    btn.disabled = true;
+    try { await cb(); closeConfirm(); } catch (err) {
+      toast(err.message || "操作失败");
+    } finally { btn.disabled = false; }
+  });
+
+  function renderStats(data) {
+    $("#sIssued").textContent = data.stats.issued;
+    $("#sAvailable").textContent = data.stats.available;
+    $("#sRevealToday").textContent = data.today.reveals;
+    $("#sReports").textContent = data.reports.length;
+    $("#reportCount").textContent = data.reports.length ? "（" + data.reports.length + "）" : "";
+  }
+
+  function renderCodes() {
+    const body = $("#codeBody");
+    $("#codeEmpty").hidden = cards.length > 0;
+    $("#codeTable").hidden = cards.length === 0;
+    body.innerHTML = cards.map((c) => {
+      const st = c.status === "available" ? "available" : c.status;
+      const label = c.status === "available" ? "可揭晓" : (c.status === "expired" ? "已下架" : "已用完");
+      return "<tr>" +
+        "<td><code>" + esc(c.code) + "</code>" +
+          (c.bad ? ' <span class="adm-tag expired">不合规</span>' : "") + "</td>" +
+        '<td><span class="adm-tag ' + esc(st) + '">' + label + "</span></td>" +
+        "<td>" + c.remainingSpots + " / " + c.totalSpots + "</td>" +
+        "<td>" + c.queueRank + "</td>" +
+        "<td>" + c.claimedCount + "</td>" +
+        '<td class="cell-time">' + fmtTime(c.createdAt) + "</td>" +
+        '<td class="cell-ops"><div class="adm-act">' +
+          (c.status === "available"
+            ? '<button class="adm-mini" data-act="down" data-id="' + c.id + '">下架</button>'
+            : '<button class="adm-mini" data-act="up" data-id="' + c.id + '">恢复</button>') +
+          '<button class="adm-mini" data-act="top" data-id="' + c.id + '">置顶</button>' +
+          '<button class="adm-mini danger" data-act="del" data-id="' + c.id + '">删除</button>' +
+        "</div></td></tr>";
+    }).join("");
+  }
+
+  const REASON = { invalid: "码无效", used: "已被别人用掉", wrong_info: "信息不对", other: "其他" };
+
+  /* ---------------- 发码申请 ---------------- */
+  let reqRows = [];
+
+  async function loadRequests() {
+    const data = await rpc("admin_requests", { p_key: listKey });
+    reqRows = data.rows || [];
+    $("#reqCount").textContent = reqRows.length ? "（" + reqRows.length + " 条待发码，" + (data.available || 0) + " 个码可用）" : "";
+    $("#reqEmpty").hidden = reqRows.length > 0;
+    $("#reqTable").hidden = reqRows.length === 0;
+    $("#reqBody").innerHTML = reqRows.map((r) => (
+      "<tr>" +
+        '<td class="cell-time">' + fmtTime(r.createdAt) + "</td>" +
+        '<td><code title="' + esc(r.short) + '">' + esc(r.short) + "…</code>" +
+          (r.blocked ? ' <span class="adm-tag expired">受限</span>' : "") + "</td>" +
+        "<td>" + r.taken + " / " + r.returned + " / " +
+          (r.pending > 0 ? "<b>" + r.pending + "</b>" : "0") + "</td>" +
+        '<td><span class="cl-sm" title="' + esc(r.contact) + '">' + esc(r.contact) + "</span></td>" +
+        '<td class="cell-long"><span class="cl-md" title="' + esc(r.note) + '">' + (r.note ? esc(r.note) : "—") + "</span></td>" +
+        '<td class="cell-ops"><div class="adm-act">' +
+          '<button class="adm-mini" data-req="send" data-id="' + r.id + '">发码</button>' +
+          '<button class="adm-mini danger" data-req="reject" data-id="' + r.id + '">拒绝</button>' +
+        "</div></td></tr>"
+    )).join("");
+  }
+
+  /* ---------------- 设备档案 + 城市补全 ---------------- */
+  let metaRows = [];
+
+  function metaTime(s) {
+    if (!s) return "—";
+    const d = new Date(s);
+    const diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 3600) return Math.max(1, Math.round(diff / 60)) + " 分钟前";
+    if (diff < 86400) return Math.round(diff / 3600) + " 小时前";
+    return Math.round(diff / 86400) + " 天前";
+  }
+
+  /* 设备指纹 + 型号：后台所有列设备的地方统一走这里 */
+  function devTag(hash, short, model, ua) {
+    const extra = String(model || "").trim() || String(ua || "").trim();
+    return '<code title="' + esc(hash) + '">' + esc(short) + "…</code>" +
+      (extra ? ' <span class="dev-model">' + esc(extra) + "</span>" : "");
+  }
+
+  async function loadMeta() {
+    const rows = await rpc("admin_meta", { p_key: listKey, p_limit: 300 });
+    metaRows = Array.isArray(rows) ? rows : [];
+    $("#metaCount").textContent = metaRows.length ? "（" + metaRows.length + " 台设备）" : "";
+    $("#metaEmpty").hidden = metaRows.length > 0;
+    $("#metaTable").hidden = metaRows.length === 0;
+    $("#metaBody").innerHTML = metaRows.map((m) => (
+      "<tr>" +
+        "<td>" + devTag(m.hash, m.short, m.model, "") + "</td>" +
+        '<td class="cell-city"><span class="cl-city' + (m.cityLocked ? " cl-lock" : "") +
+          '" data-city="' + esc(m.hash) + '" title="' +
+          esc(m.city ? m.city + "（点一下可改）" : "点一下手动填") + '">' +
+          (m.city ? esc(m.city) : '<span style="color:#9aa4b6">未解析</span>') + "</span></td>" +
+        '<td style="font-size:12px;color:var(--muted)">' + esc(m.ip || m.ipMasked || "—") + "</td>" +
+        '<td style="font-size:12px">' + esc(m.ua || "—") + "</td>" +
+        '<td class="cell-time">' + metaTime(m.lastSeen) +
+          ' <span style="color:#9aa4b6">· ' + m.hits + " 次</span></td>" +
+      "</tr>"
+    )).join("");
+  }
+
+  /* 国内只精确到省：市一级运营商出口常挂省会，写了反而误导 */
+  const PROVS = ["北京", "天津", "河北", "山西", "内蒙古", "辽宁", "吉林", "黑龙江", "上海",
+    "江苏", "浙江", "安徽", "福建", "江西", "山东", "河南", "湖北", "湖南", "广东", "广西",
+    "海南", "重庆", "四川", "贵州", "云南", "西藏", "陕西", "甘肃", "青海", "宁夏", "新疆",
+    "香港", "澳门", "台湾"];
+  function onlyProv(s) {
+    const p = String(s || "").trim();
+    for (const x of PROVS) {
+      if (p === x || p.indexOf(x + " ") === 0) return x;
+    }
+    return p;
+  }
+
+  /* 查 IP 归属地：中国 IP 先用国内库 zxinc（ipwho.is 会把移动 IP 归错省），
+     国外 IP 走 ipwho.is 中文，最后 ipapi.co 兜底 */
+  async function geoCity(ip) {
+    try {
+      const r = await fetch("https://ip.zxinc.org/api.php?type=json&ip=" + encodeURIComponent(ip), { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        const raw = String((j && j.data && (j.data.country || j.data.location)) || "").trim();
+        if (raw.indexOf("中国") === 0) {
+          const parts = raw.split(/[\u2013\u2014-]/)
+            .map((s) => s.replace(/\s+/g, ""))
+            .filter(Boolean)
+            .filter((p) => p !== "中国");
+          if (parts.length) return onlyProv(parts.join(" "));
+        }
+      }
+    } catch (err) { /* 换下一个源 */ }
+
+    try {
+      const r = await fetch("https://ipwho.is/" + encodeURIComponent(ip) + "?lang=zh-CN", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.success) {
+          const parts = [];
+          if (j.country && j.country !== "中国") parts.push(j.country);
+          if (j.region && j.region !== j.city) parts.push(j.region);
+          if (j.city) parts.push(j.city);
+          const city = parts.filter(Boolean).join(" ");
+          if (city) return onlyProv(city);
+        }
+      }
+    } catch (err) { /* 换下一个源 */ }
+
+    try {
+      const r = await fetch("https://ipapi.co/" + encodeURIComponent(ip) + "/json/", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && !j.error) {
+          const parts = [j.country_name, j.region, j.city].filter(Boolean);
+          if (parts.length) return onlyProv(parts.join(" "));
+        }
+      }
+    } catch (err) { /* 全挂就返回空 */ }
+
+    return "";
+  }
+
+  /* 只把有 IP、还没解析过城市的设备送去解析，串行 + 间隔，别把免费接口打挂 */
+  async function fillCities(silent, force) {
+    const todo = metaRows.filter((m) => m.ip && (force || !m.city) && (force || !m.cityLocked));
+    if (!todo.length) { if (!silent) toast("没有需要解析的设备"); return 0; }
+    const out = [];
+    for (const m of todo.slice(0, 20)) {
+      try {
+        const city = await geoCity(m.ip);
+        if (city) out.push({ hash: m.hash, city: city.slice(0, 60) });
+      } catch (err) { /* 单条失败不影响其它 */ }
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    if (!out.length) {
+      if (!silent) toast("一个都没解析出来，稍再试（免费接口有频率限制）");
+      return 0;
+    }
+    const res = await rpc("admin_set_cities", { p_key: listKey, p_map: out });
+    if (res && res.ok === false) throw new Error(res.error || "写回失败");
+    const n = res.updated || out.length;
+    if (!silent) toast("已补全 " + n + " 台设备的城市");
+    await loadMeta();
+    return n;
+  }
+
+  /* 进「设备档案」就自己补城市，不用手点；一次只跑一轮，防重复 */
+  let cityFilling = false;
+  async function autoFillCities() {
+    if (cityFilling) return;
+    if (!metaRows.length) { try { await loadMeta(); } catch (e) { return; } }
+    const todo = metaRows.filter((m) => m.ip && !m.city && !m.cityLocked);
+    if (!todo.length) return;
+    cityFilling = true;
+    const tip = $("#metaCityTip");
+    if (tip) {
+      tip.hidden = false;
+      tip.textContent = "正在自动解析 " + todo.length + " 台设备的归属地（逐个查，十几秒）…";
+    }
+    try {
+      const n = await fillCities(true);
+      if (tip) tip.textContent = n ? "已自动补全 " + n + " 台" : "这次没解析出来（免费接口有频率限制，过会儿刷新再试）";
+      if (tip) setTimeout(() => { tip.hidden = true; }, 6000);
+    } catch (err) {
+      console.error("AUTOCITY", err);
+      if (tip) { tip.textContent = "自动解析失败：" + (err.message || "网络问题"); }
+    } finally {
+      cityFilling = false;
+    }
+  }
+
+  $("#metaBody").addEventListener("click", async (e) => {
+    const cell = e.target.closest("td.cell-city");
+    if (!cell) return;
+    const span = cell.querySelector("[data-city]");
+    if (!span) return;
+    const cur = span.innerText.trim();
+    const v = prompt("这台设备显示哪个省 / 地区？（人工定过的，自动解析不会再覆盖）", cur === "未解析" ? "" : cur);
+    if (v === null) return;
+    const city = v.trim();
+    if (!city) return;
+    try {
+      const res = await rpc("admin_set_city", { p_key: listKey, p_hash: span.dataset.city, p_city: city });
+      if (res && res.ok === false) throw new Error(res.error || "保存失败");
+      toast("归属地已改成「" + city + "」");
+      await loadMeta();
+    } catch (err) { onFail(err); }
+  });
+
+  $("#metaReload").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await loadMeta(); toast("档案已刷新"); } catch (err) { onFail(err); } finally { btn.disabled = false; }
+  });
+
+  $("#metaCity").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    if (!confirm("把全部 " + metaRows.length + " 台设备的城市重新查一遍？大概二三十秒。")) return;
+    btn.disabled = true;
+    btn.textContent = "解析中…";
+    try { await fillCities(false, true); } catch (err) { onFail(err); } finally {
+      btn.disabled = false;
+      btn.textContent = "补全城市";
+    }
+  });
+
+  $("#reqReload").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await loadRequests(); toast("申请已刷新"); } catch (err) { onFail(err); } finally { btn.disabled = false; }
+  });
+
+  $("#reqBody").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-req]");
+    if (!btn || btn.disabled) return;
+    const row = reqRows.find((r) => String(r.id) === btn.dataset.id);
+    if (!row) return;
+    const who = row.contact + "（设备 " + row.short + "…" + (row.model ? " · " + row.model : "") + "）";
+
+    if (btn.dataset.req === "reject") {
+      askConfirm("拒掉这条申请", "申请人：" + who + "。拒掉之后他今天还能再申请，只是这条不再等你处理。", "拒绝", async () => {
+        const res = await rpc("admin_resolve_request", { p_key: listKey, p_id: Number(row.id), p_note: "" });
+        if (res && res.ok === false) throw new Error(res.error || "拒绝失败");
+        toast("已拒绝");
+        await loadRequests();
+      });
+      return;
+    }
+
+    askConfirm("给他发一个码", "申请人：" + who + "。会从池子里取顺位最前的一个码，标成已用并记进领取记录，然后把明文弹给你复制。", "发码", async () => {
+      const res = await rpc("admin_send_code", { p_key: listKey, p_id: Number(row.id), p_code_id: null });
+      if (res && res.ok === false) throw new Error(res.error || "发码失败");
+      try { await navigator.clipboard.writeText(res.code); } catch (err2) { /* 复制失败也无所谓 */ }
+      toast("码 " + res.code + " 已复制 → 发给 " + (res.contact || row.contact));
+      await loadRequests();
+      await load();
+    });
+  });
+
+  /* ---------------- 出码方式切换 ---------------- */
+  function paintMode(mode) {
+    const auto = mode === "auto";
+    $("#modeNow").textContent = auto ? "自动揭晓" : "人工发码";
+    $("#modeNow").className = "adm-tag " + (auto ? "used" : "available");
+    $("#modeToggle").textContent = auto ? "改成人工发码" : "切回自动揭晓";
+    $("#modeToggle").dataset.next = auto ? "manual" : "auto";
+  }
+
+  $("#modeToggle").addEventListener("click", () => {
+    const next = $("#modeToggle").dataset.next || "auto";
+    askConfirm(
+      next === "auto" ? "切回自动揭晓？" : "改成人工发码？",
+      next === "auto"
+        ? "切回自动：卡片上的按钮会恢复成「点击揭晓」，谁点谁直接拿码——拿完就跑的人会重新出现。"
+        : "改成人工发码：卡片按钮变成「申请这个码」，拿码的人必须留联系方式，由你核对后私发。",
+      next === "auto" ? "切回自动" : "改成人工",
+      async () => {
+        const res = await rpc("admin_set_reveal_mode", { p_key: listKey, p_mode: next });
+        if (res && res.ok === false) throw new Error(res.error || "切换失败");
+        paintMode(next);
+        toast(next === "auto" ? "已切回自动揭晓" : "已改成人工发码");
+      }
+    );
+  });
+
+  function renderReports(reports) {
+    $("#reportEmpty").hidden = reports.length > 0;
+    $("#reportTable").hidden = reports.length === 0;
+    $("#reportList").innerHTML = reports.map((r) => (
+      "<tr>" +
+        '<td><span class="adm-tag expired">' + esc(REASON[r.reason] || r.reason) + "</span></td>" +
+        "<td>" + (r.code ? "<code>" + esc(r.code) + "</code>" : '<span style="color:#9aa4b6">未关联</span>') + "</td>" +
+        '<td class="cell-long"><span class="cl-md" title="' + esc(r.note) + '">' + (r.note ? esc(r.note) : "—") + "</span></td>" +
+        '<td class="cell-time">' + fmtTime(r.createdAt) + "</td>" +
+        '<td class="cell-ops"><div class="adm-act">' +
+          '<button class="adm-mini" data-rep="done" data-id="' + r.id + '">标记已处理</button>' +
+          (r.codeId ? '<button class="adm-mini danger" data-rep="down" data-code="' + r.codeId + '" data-id="' + r.id + '">下架该码并处理</button>' : "") +
+        "</div></td>" +
+      "</tr>"
+    )).join("");
+  }
+
+  let chartData = null;
+
+  function setupCanvas(cv) {
+    if (!cv) return null;
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 520;
+    const h = Number(cv.dataset.h || 190);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    cv.style.height = h + "px";
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    return { g: g, w: w, h: h };
+  }
+
+  function niceMax(v) {
+    if (v <= 4) return 4;
+    const step = v <= 20 ? 5 : v <= 60 ? 10 : 20;
+    return Math.ceil(v / step) * step;
+  }
+
+  function drawLineChart() {
+    if (!chartData) return;
+    const box = setupCanvas($("#chartLine"));
+    if (!box) return;
+    const g = box.g, w = box.w, h = box.h;
+    const padL = 32, padR = 10, padT = 12, padB = 24;
+    const iw = w - padL - padR, ih = h - padT - padB;
+    const days = chartData.days || [];
+    const series = [
+      { key: "reveal", color: "#2f65e3" },
+      { key: "publish", color: "#15a06a" },
+      { key: "request", color: "#f0a020" },
+    ];
+    let max = 0;
+    series.forEach((s) => (chartData[s.key] || []).forEach((v) => (max = Math.max(max, Number(v) || 0))));
+    max = niceMax(max);
+
+    g.font = "11px -apple-system, 'Segoe UI', sans-serif";
+    g.strokeStyle = "#eef2f8";
+    g.fillStyle = "#98a2b3";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (ih * i) / 4;
+      g.beginPath(); g.moveTo(padL, y); g.lineTo(padL + iw, y); g.stroke();
+      const val = Math.round(max - (max * i) / 4);
+      g.fillText(String(val), 6, y + 3.5);
+    }
+
+    const n = days.length || 1;
+    const xAt = (i) => (n === 1 ? padL + iw / 2 : padL + (iw * i) / (n - 1));
+    const yAt = (v) => padT + ih - (ih * (Number(v) || 0)) / max;
+
+    series.forEach((s) => {
+      const arr = chartData[s.key] || [];
+      if (!arr.length) return;
+      g.strokeStyle = s.color;
+      g.lineWidth = 2;
+      g.lineJoin = "round";
+      g.beginPath();
+      arr.forEach((v, i) => (i ? g.lineTo(xAt(i), yAt(v)) : g.moveTo(xAt(i), yAt(v))));
+      g.stroke();
+      g.fillStyle = s.color;
+      arr.forEach((v, i) => {
+        g.beginPath();
+        g.arc(xAt(i), yAt(v), 2.6, 0, Math.PI * 2);
+        g.fill();
+      });
+    });
+
+    g.fillStyle = "#98a2b3";
+    days.forEach((d, i) => {
+      const x = xAt(i);
+      if (n > 7 && i % 2) return;
+      g.fillText(d, Math.max(padL - 8, Math.min(x - 15, w - padR - 32)), h - 6);
+    });
+  }
+
+  function drawBarChart() {
+    if (!chartData) return;
+    const box = setupCanvas($("#chartBar"));
+    if (!box) return;
+    const g = box.g, w = box.w, h = box.h;
+    const padL = 32, padR = 10, padT = 12, padB = 24;
+    const iw = w - padL - padR, ih = h - padT - padB;
+    const days = chartData.days || [];
+    const vals = chartData.visitor || [];
+    let max = 0;
+    vals.forEach((v) => (max = Math.max(max, Number(v) || 0)));
+    max = niceMax(max);
+
+    g.font = "11px -apple-system, 'Segoe UI', sans-serif";
+    g.strokeStyle = "#eef2f8";
+    g.fillStyle = "#98a2b3";
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (ih * i) / 4;
+      g.beginPath(); g.moveTo(padL, y); g.lineTo(padL + iw, y); g.stroke();
+      g.fillText(String(Math.round(max - (max * i) / 4)), 6, y + 3.5);
+    }
+
+    const n = Math.max(vals.length, 1);
+    const slot = iw / n;
+    const bw = Math.min(28, slot * 0.52);
+    vals.forEach((v, i) => {
+      const val = Number(v) || 0;
+      const bh = (ih * val) / max;
+      const x = padL + slot * i + (slot - bw) / 2;
+      const y = padT + ih - bh;
+      const grad = g.createLinearGradient(0, y, 0, padT + ih);
+      grad.addColorStop(0, "#5b8def");
+      grad.addColorStop(1, "#a9c3f5");
+      g.fillStyle = val > 0 ? grad : "#eef2f8";
+      const r = Math.min(4, bw / 2);
+      g.beginPath();
+      g.moveTo(x, padT + ih);
+      g.lineTo(x, y + r);
+      g.quadraticCurveTo(x, y, x + r, y);
+      g.lineTo(x + bw - r, y);
+      g.quadraticCurveTo(x + bw, y, x + bw, y + r);
+      g.lineTo(x + bw, padT + ih);
+      g.closePath();
+      g.fill();
+
+      if (val > 0) {
+        g.fillStyle = "#33415c";
+        const label = String(val);
+        g.fillText(label, x + bw / 2 - g.measureText(label).width / 2, y - 4);
+      }
+    });
+
+    g.fillStyle = "#98a2b3";
+    days.forEach((d, i) => {
+      const x = padL + slot * i + slot / 2;
+      g.fillText(d, Math.max(padL, Math.min(x - 15, w - padR - 32)), h - 6);
+    });
+  }
+
+  function drawCharts() {
+    try { drawLineChart(); drawBarChart(); } catch (e) { /* 画不出来不影响数据 */ }
+  }
+
+  async function loadCharts() {
+    chartData = await rpc("admin_charts", { p_key: listKey, p_days: 7 });
+    drawCharts();
+  }
+
+  window.addEventListener("resize", () => {
+    if (!$("#panel") || $("#panel").hidden) return;
+    drawCharts();
+  });
+
+  async function loadTables() {
+    const rows = await rpc("admin_tables", { p_key: listKey });
+    const list = Array.isArray(rows) ? rows : [];
+    const body = $("#tblBody");
+    if (!body) return;
+    body.innerHTML = list.map((x) => (
+      "<tr>" +
+        "<td><code>" + esc(x.name) + "</code></td>" +
+        "<td>" + esc(x.label) + "</td>" +
+        '<td class="cell-num"><b>' + x.rows + "</b></td>" +
+        '<td class="cell-long"><span class="cl-md" style="color:#6b7688" title="' + esc(x.note) + '">' + esc(x.note) + "</span></td>" +
+      "</tr>"
+    )).join("");
+  }
+
+  async function load() {
+    const data = await rpc("admin_list", { p_key: listKey, p_status: status, p_limit: 500 });
+    cards = data.cards || [];
+    renderStats(data);
+    renderCodes();
+    renderReports(data.reports || []);
+    await loadLedger();
+    await loadRejects();
+    await loadRequests();
+    await loadMeta();
+    loadTables().catch(() => {});
+    loadCharts().catch(() => {});
+    return data;
+  }
+
+  /* ---------------- 接力账本 ---------------- */
+
+  let ledger = [];
+
+  async function loadGrace() {
+    try {
+      const s = await rpc("admin_settings", { p_key: listKey });
+      if (!s) return;
+      $("#graceInput").value = s.graceMinutes != null ? s.graceMinutes : 5;
+      paintMode(s.revealMode || "manual");
+      if (s.wm) {
+        $("#wmLine1").value = s.wm.line1 || "";
+        $("#wmLine2").value = s.wm.line2 || "";
+        $("#wmOpacity").value = s.wm.opacity != null ? s.wm.opacity : 0.11;
+        fillWmText();
+      }
+    } catch (err) { onFail(err); }
+  }
+
+  /* ---------------- 页面水印 ---------------- */
+
+  function fillWmText() {
+    const el = $("#wmText");
+    if (!el) return;
+    const a = ($("#wmLine1").value || "").trim();
+    const b = ($("#wmLine2").value || "").trim();
+    el.value = b ? a + "\n" + b : a;
+  }
+
+  function readWmText() {
+    const el = $("#wmText");
+    const lines = (el ? el.value : "").split(/\r?\n/).map((s) => s.trim());
+    const l1 = (lines[0] || "").slice(0, 40);
+    const l2 = (lines[1] || "").slice(0, 40);
+    $("#wmLine1").value = l1;
+    $("#wmLine2").value = l2;
+    return { l1: l1, l2: l2 };
+  }
+
+  async function saveWatermark(line1, line2, opacity, note) {
+    const btn = $("#wmSave");
+    btn.disabled = true;
+    try {
+      const res = await rpc("admin_set_watermark", {
+        p_key: listKey,
+        p_line1: line1,
+        p_line2: line2,
+        p_opacity: Number(opacity),
+      });
+      $("#wmLine1").value = res.wm.line1;
+      $("#wmLine2").value = res.wm.line2;
+      $("#wmOpacity").value = res.wm.opacity;
+      fillWmText();
+      toast(note || "水印已保存，刷新首页就能看到");
+    } catch (err) {
+      toast(err.message || "保存失败");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $("#wmSave").addEventListener("click", () => {
+    const wm = readWmText();
+    const op = Number($("#wmOpacity").value);
+    if (!wm.l1 && !wm.l2) { toast("至少留一行字"); return; }
+    if (!isFinite(op) || op < 0 || op > 0.35) { toast("透明度要在 0–0.35 之间"); return; }
+    saveWatermark(wm.l1, wm.l2, op);
+  });
+
+  (function bindWmText() {
+    const el = $("#wmText");
+    if (!el) return;
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        $("#wmSave").click();
+        e.currentTarget.blur();
+      }
+    });
+    el.addEventListener("input", () => {
+      const lines = el.value.split(/\r?\n/);
+      if (lines.length > 2) el.value = lines.slice(0, 2).join("\n");
+      readWmText();
+    });
+    el.addEventListener("blur", () => {
+      const tip = $("#wmTip");
+      if (tip) { tip.textContent = "回车保存"; tip.classList.remove("ok"); }
+    });
+  })();
+
+  $("#wmReset").addEventListener("click", () => {
+    askConfirm(
+      "水印恢复默认",
+      "会改回「自觉回填邀请码 / 拿码不回 · 限制设备」，透明度 0.11。",
+      "恢复默认",
+      async () => {
+        await saveWatermark("自觉回填邀请码", "拿码不回 · 限制设备", 0.11, "水印已恢复默认");
+      }
+    );
+  });
+
+  $("#graceSave").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    const n = Number($("#graceInput").value);
+    if (!isFinite(n) || n < 0 || n > 1440) { toast("分钟数要在 0–1440 之间"); return; }
+    btn.disabled = true;
+    try {
+      const res = await rpc("admin_set_autoblock", { p_key: listKey, p_minutes: Math.round(n) });
+      toast(n > 0 ? "已设为 " + res.graceMinutes + " 分钟内必须回填" : "已关闭超时自动限制");
+      await load();
+    } catch (err) {
+      toast(err.message || "保存失败");
+    } finally { btn.disabled = false; }
+  });
+
+  async function loadLedger() {
+    try {
+      const rows = await rpc("admin_ledger", {
+        p_key: listKey,
+        p_limit: 500,
+        p_only_pending: $("#ledgerOnly").checked,
+      });
+      ledger = rows || [];
+      renderLedger();
+    } catch (err) {
+      onFail(err);
+    }
+  }
+
+  function ledgerState(r) {
+    if (r.blocked) return '<span class="adm-tag expired">' + (r.blockKind === "auto" ? "超时限制" : "已限制") + "</span>";
+    if (r.pending > 0) return '<span class="adm-tag used">欠 ' + r.pending + " 个</span>";
+    return '<span class="adm-tag available">正常</span>';
+  }
+
+  function renderLedger() {
+    const pendingN = ledger.filter((r) => r.pending > 0).length;
+    $("#sPending").textContent = pendingN;
+    $("#ledgerCount").textContent = ledger.length
+      ? "（" + ledger.length + " 台设备，其中 " + pendingN + " 台欠码）"
+      : "";
+    $("#ledgerEmpty").hidden = ledger.length > 0;
+    $("#ledgerTable").hidden = ledger.length === 0;
+    $("#ledgerBody").innerHTML = ledger.map((r) => {
+      const act = r.blocked
+        ? '<button class="adm-mini" data-ledger="unblock" data-hash="' + esc(r.hash) + '">解除限制</button>'
+        : '<button class="adm-mini danger" data-ledger="block" data-hash="' + esc(r.hash) + '">限制揭晓</button>';
+      const codeCell = (arr, cls) => {
+        const list = Array.isArray(arr) ? arr : [];
+        if (!list.length) return '<td class="adm-codes muted">—</td>';
+        return '<td class="adm-codes">' + list.map((c) =>
+          '<code class="adm-code ' + cls + '">' + esc(c) + "</code>").join(" ") +
+          (list.length === 8 ? ' <span class="muted">…</span>' : "") + "</td>";
+      };
+      return "<tr>" +
+        "<td>" + devTag(r.hash, r.short, r.model, r.ua) + "</td>" +
+        codeCell(r.gotCodes, "got") +
+        codeCell(r.gaveCodes, "gave") +
+        "<td>" + r.taken + " / " + r.returned + "</td>" +
+        '<td class="cell-num">' + (r.pending > 0 ? "<b>" + r.pending + "</b>" : "0") + "</td>" +
+        '<td class="cell-time">' + (r.lastAt ? fmtTime(r.lastAt) : "—") + "</td>" +
+        '<td class="cell-ops">' + ledgerState(r) + "</td>" +
+        '<td class="cell-ops"><div class="adm-act">' + act + "</div></td></tr>";
+    }).join("");
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? "" : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  $("#ledgerOnly").addEventListener("change", () => { loadLedger(); });
+
+  $("#ledgerReload").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await loadLedger(); toast("账本已刷新"); } catch (err) { onFail(err); } finally { btn.disabled = false; }
+  });
+
+  $("#ledgerExport").addEventListener("click", () => {
+    if (!ledger.length) { toast("账本是空的，没东西可导"); return; }
+    const head = ["设备指纹", "揭走的码", "放回的码", "揭晓", "回填", "欠", "最后活跃", "状态", "备注"];
+    const rows = ledger.map((r) => [
+      r.hash, (r.gotCodes || []).join(" "), (r.gaveCodes || []).join(" "), r.taken, r.returned, r.pending,
+      r.lastAt ? new Date(r.lastAt).toLocaleString("zh-CN") : "",
+      r.blocked ? "已限制" : (r.pending > 0 ? "欠码" : "正常"),
+      r.note || "",
+    ]);
+    const csv = "\ufeff" + [head].concat(rows).map((row) => row.map(csvCell).join(",")).join("\r\n");
+    const d = new Date();
+    const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "接力账本-" + stamp + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  });
+
+  $("#ledgerBody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-ledger]");
+    if (!btn || btn.disabled) return;
+    const hash = btn.dataset.hash;
+    const row = ledger.find((r) => r.hash === hash);
+    const short = row ? row.short : hash.slice(0, 8);
+
+    if (btn.dataset.ledger === "block") {
+      askConfirm(
+        "限制这台设备揭晓",
+        "指纹 " + short + "… 之后再点「揭晓」会被直接拒绝，提示先把欠的邀请码还回来。" +
+        "只作用于这个匿名设备指纹，不涉及 IP、不涉及真实身份，随时可以解除。",
+        "限制揭晓",
+        async () => {
+          await rpc("admin_block", { p_key: listKey, p_hash: hash, p_note: row && row.pending ? ("欠 " + row.pending + " 个") : "" });
+          toast("已限制 " + short + "…");
+          await load();
+        }
+      );
+      return;
+    }
+
+    try {
+      await rpc("admin_unblock", { p_key: listKey, p_hash: hash });
+      toast("已解除限制 " + short + "…");
+      await load();
+    } catch (err) {
+      toast(err.message || "操作失败");
+    }
+  });
+
+  /* ---------------- 被拒收录 ---------------- */
+
+  let rejects = { rows: [], byReason: [], total: 0, today: 0 };
+  let rejFilter = "";
+
+  async function loadRejects() {
+    try {
+      const r = await rpc("admin_rejects", { p_key: listKey, p_limit: 200 });
+      rejects = r || { rows: [], byReason: [], total: 0, today: 0 };
+      $("#sRejects").textContent = rejects.today != null ? rejects.today : "–";
+      renderRejects();
+    } catch (err) {
+      onFail(err);
+    }
+  }
+
+  function renderRejects() {
+    const all = rejects.rows || [];
+    const rows = rejFilter ? all.filter((x) => x.reason === rejFilter) : all;
+    $("#rejCount").textContent = "（7 天内 " + (rejects.total || 0) + " 条，今天 " + (rejects.today || 0) + " 条）";
+    $("#rejChips").innerHTML = (rejects.byReason || []).map((c) => {
+      const short = String(c.reason).replace(/（[^）]*）/g, "").replace(/本站不收/g, "").trim();
+      return '<button type="button" class="adm-chip' + (rejFilter === c.reason ? " on" : "") +
+        '" data-reject="' + esc(c.reason) + '" title="' + esc(c.reason) + '">' +
+        esc(short) + " · " + c.n + "</button>";
+    }).join("");
+    $("#rejEmpty").hidden = rows.length > 0;
+    $("#rejTable").hidden = rows.length === 0;
+    $("#rejBody").innerHTML = rows.map((r) =>
+      "<tr>" +
+        "<td><code>" + esc(r.code) + "</code></td>" +
+        '<td class="cell-long"><span class="cl-md" title="' + esc(r.reason) + '">' + esc(r.reason) + "</span></td>" +
+        '<td><code style="color:var(--muted)">' + esc(r.who || "—") + "</code></td>" +
+        '<td class="cell-time">' + fmtTime(r.at) + "</td>" +
+      "</tr>"
+    ).join("");
+  }
+
+  $("#rejChips").addEventListener("click", (e) => {
+    const chip = e.target.closest("button[data-reject]");
+    if (!chip) return;
+    rejFilter = rejFilter === chip.dataset.reject ? "" : chip.dataset.reject;
+    renderRejects();
+  });
+
+  $("#rejReload").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await loadRejects(); toast("拒收日志已刷新"); } finally { btn.disabled = false; }
+  });
+
+  $("#rejClear").addEventListener("click", () => {
+    askConfirm(
+      "清空拒收日志",
+      "只是删掉这份「被拒记录」，不影响池子里的码，也不影响任何人的揭晓。用于清空基线、重新观察规则误杀情况。",
+      "清空",
+      async () => {
+        const res = await rpc("admin_clear_rejects", { p_key: listKey });
+        toast("已清空 " + (res && res.removed != null ? res.removed : 0) + " 条");
+        rejFilter = "";
+        await loadRejects();
+      }
+    );
+  });
+
+  function enter(key) {
+    listKey = key;
+    sessionStorage.setItem(KEY_STORE, key);
+    $("#panel").hidden = false;
+    $("#gate").hidden = true;
+    $("#logoutBtn").hidden = false;
+    $("#passBtn").hidden = false;
+    load().catch(onFail);
+    loadGrace();
+    loadChatThreads().catch((e) => console.error("CHATLOAD", e));;
+  }
+
+  function backToGate(msg) {
+    sessionStorage.removeItem(KEY_STORE);
+    listKey = "";
+    $("#logoutBtn").hidden = true;
+    $("#passBtn").hidden = true;
+    $("#panel").hidden = true;
+    $("#gate").hidden = false;
+    if (msg) { $("#gateErr").textContent = msg; $("#gateErr").hidden = false; }
+    $("#keyInput").focus();
+  }
+
+  function onFail(err) {
+    const msg = (err && err.message) || "加载失败";
+    // 密码错/过期 → 回登录页并清掉凭证；其它错误只在页面上报
+    if (/密码|校验|permission|denied|JWT/i.test(msg)) backToGate(msg);
+    else toast(msg);
+  }
+
+  $("#enterBtn").addEventListener("click", async () => {
+    const key = $("#keyInput").value.trim();
+    if (!key) { $("#keyInput").focus(); return; }
+    $("#gateErr").hidden = true;
+    const btn = $("#enterBtn");
+    btn.disabled = true;
+    try {
+      await rpc("admin_verify", { p_key: key });
+      enter(key);
+    } catch (err) {
+      $("#gateErr").textContent = err.message || "校验失败";
+      $("#gateErr").hidden = false;
+    } finally { btn.disabled = false; }
+  });
+
+  $("#keyInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") $("#enterBtn").click();
+  });
+
+  $("#logoutBtn").addEventListener("click", () => {
+    backToGate("");
+    $("#gateErr").hidden = true;
+    $("#keyInput").value = "";
+  });
+
+  $("#reloadBtn").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try { await load(); toast("已刷新"); } catch (err) { onFail(err); } finally { btn.disabled = false; }
+  });
+
+  /* ---------------- 改密码（页面内表单，不用 prompt） ---------------- */
+  function openPass() {
+    $("#newPass").value = "";
+    $("#newPass2").value = "";
+    $("#passErr").hidden = true;
+    $("#passSeg").textContent = "";
+    $("#passMask").hidden = false;
+    setTimeout(() => $("#newPass").focus(), 120);
+  }
+  function closePass() { $("#passMask").hidden = true; }
+  $("#passBtn").addEventListener("click", openPass);
+  $("#passCancel").addEventListener("click", closePass);
+  $("#passMask").addEventListener("click", (e) => { if (e.target.id === "passMask") closePass(); });
+
+  $("#newPass").addEventListener("input", () => {
+    const v = $("#newPass").value;
+    $("#passSeg").textContent = v ? ("长度 " + v.length + " 位" + (v.length < 8 ? "，还差 " + (8 - v.length) + " 位" : "，够长")) : "";
+  });
+
+  $("#passSave").addEventListener("click", async () => {
+    const a = $("#newPass").value.trim();
+    const b = $("#newPass2").value.trim();
+    const err = $("#passErr");
+    err.hidden = true;
+    if (a.length < 8) { err.textContent = "新密码至少 8 位"; err.hidden = false; return; }
+    if (a !== b) { err.textContent = "两次输入不一致"; err.hidden = false; return; }
+    const btn = $("#passSave");
+    btn.disabled = true;
+    try {
+      await rpc("admin_set_key", { p_key: listKey, p_new_key: a });
+      listKey = a;
+      sessionStorage.setItem(KEY_STORE, a);
+      closePass();
+      toast("密码已更新，旧密码立即失效");
+    } catch (e) {
+      err.textContent = e.message || "改密码失败";
+      err.hidden = false;
+    } finally { btn.disabled = false; }
+  });
+
+  /* ---------------- 清空全部码 ---------------- */
+  $("#purgeBtn").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const res = await rpc("admin_purge_bad", { p_key: listKey, p_apply: false });
+      if (!res || !res.found) { toast("池子里没有不合规的码，很干净"); return; }
+      const sample = (res.codes || []).slice(0, 10).join("、");
+      askConfirm(
+        "清理 " + res.found + " 个不合规的码",
+        "这些码不符合现在的收录规则（6 位、字母和数字都有、不能 3 个连在一起、不含 91/78/13/27）：" +
+        sample + (res.found > 10 ? " 等" : "") + "。清理会把码、它的揭晓记录、关联举报一起删掉，不能撤销。",
+        "全部清理",
+        async () => {
+          const r2 = await rpc("admin_purge_bad", { p_key: listKey, p_apply: true });
+          toast("已清理 " + (r2 && r2.removed != null ? r2.removed : 0) + " 个不合规的码");
+          await load();
+        }
+      );
+    } catch (err) {
+      toast(err.message || "读取失败");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("#clearBtn").addEventListener("click", async () => {
+    let issued = $("#sIssued").textContent;
+    askConfirm(
+      "清空全部邀请码",
+      "池子里现在 " + cards.length + " 条（累计发放 " + issued + "）。清空后码、揭晓记录、关联举报都会删掉，接力计数归零，不能撤销。",
+      "全部清空",
+      async () => {
+        const res = await rpc("admin_clear_codes", { p_key: listKey });
+        toast("已清空 " + (res.removed != null ? res.removed : "") + " 个码");
+        await load();
+      }
+    );
+  });
+
+  document.querySelectorAll(".adm-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".adm-tab").forEach((b) => b.classList.remove("on"));
+      btn.classList.add("on");
+      status = btn.dataset.status;
+      load().catch(onFail);
+    loadGrace();
+    });
+  });
+
+  $("#codeBody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn || btn.disabled) return;
+    const id = btn.dataset.id;
+    const card = cards.find((c) => c.id === id);
+    if (!card) return;
+
+    if (btn.dataset.act === "del") {
+      askConfirm("删除这个邀请码", card.code + " 删掉后队列会重新排顺位，这条码的揭晓记录也会一起清掉。", "删除", async () => {
+        await rpc("admin_delete_code", { p_id: id, p_key: listKey });
+        toast("已删除 " + card.code);
+        await load();
+      });
+      return;
+    }
+
+    if (btn.dataset.act === "down") {
+      askConfirm("下架这个邀请码", card.code + " 下架后不再出现在首页可揭列表，已揭到的人仍能看自己那条记录。", "下架", async () => {
+        await rpc("admin_update", { p_id: id, p_key: listKey, p_status: "expired" });
+        toast("已下架 " + card.code);
+        await load();
+      });
+      return;
+    }
+
+    try {
+      if (btn.dataset.act === "up") {
+        await rpc("admin_update", { p_id: id, p_key: listKey, p_status: "available", p_remaining: card.totalSpots });
+        toast("已恢复 " + card.code + "，可揭 " + card.totalSpots + " 次");
+      } else if (btn.dataset.act === "top") {
+        await rpc("admin_update", { p_id: id, p_key: listKey, p_position: 1 });
+        toast("已置顶 " + card.code);
+      }
+      await load();
+    } catch (err) {
+      toast(err.message || "操作失败");
+    }
+  });
+
+  $("#reportList").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-rep]");
+    if (!btn) return;
+    try {
+      if (btn.dataset.rep === "down") {
+        await rpc("admin_update", { p_id: btn.dataset.code, p_key: listKey, p_status: "expired" });
+      }
+      await rpc("admin_resolve_report", { p_id: Number(btn.dataset.id), p_key: listKey, p_resolve: true });
+      toast("举报已处理");
+      await load();
+    } catch (err) {
+      toast(err.message || "操作失败");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("#passMask").hidden) closePass();
+    else if (!$("#confirmMask").hidden) closeConfirm();
+  });
+
+  /* ================= 侧边栏导航 ================= */
+
+  const PG_TITLE = {
+    dash: "仪表盘", codes: "邀请码管理", requests: "发码申请", chat: "客服聊天",
+    ledger: "接力账本", reports: "待处理举报", meta: "设备档案",
+    rejects: "被拒收录", watermark: "页面水印",
+  };
+
+  function gotoPage(name) {
+    const sec = document.querySelector('.pg[data-pg="' + name + '"]');
+    if (!sec) return;
+    document.querySelectorAll(".pg").forEach((el) => el.classList.toggle("on", el === sec));
+    document.querySelectorAll("#admNav button").forEach((b) => b.classList.toggle("on", b.dataset.pg === name));
+    const el = $("#pgTitle");
+    if (el) el.textContent = PG_TITLE[name] || "";
+    $("#admSide").classList.remove("open");
+    if (name === "chat") loadChatThreads().catch((e) => console.error("CHATLOAD", e));
+    if (name === "dash") setTimeout(drawCharts, 40);
+    if (name === "meta") setTimeout(autoFillCities, 350);
+    if (history.replaceState) history.replaceState(null, "", "#" + name);
+  }
+
+  $("#admNav").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-pg]");
+    if (b) gotoPage(b.dataset.pg);
+  });
+
+  $("#admBurger").addEventListener("click", () => $("#admSide").classList.toggle("open"));
+
+  $("#userBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const m = $("#userMenu");
+    m.hidden = !m.hidden;
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".adm-user")) $("#userMenu").hidden = true;
+  });
+
+  /* ================= 客服聊天 ================= */
+
+  let chThreads = [];
+  let chCur = null;
+
+  function chTime(s) {
+    if (!s) return "";
+    const d = new Date(s);
+    const diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 60) return "刚刚";
+    if (diff < 3600) return Math.round(diff / 60) + " 分钟前";
+    if (diff < 86400) return Math.round(diff / 3600) + " 小时前";
+    if (diff < 86400 * 7) return Math.round(diff / 86400) + " 天前";
+    return (d.getMonth() + 1) + "/" + d.getDate();
+  }
+
+  function chClock(s) {
+    const d = new Date(s);
+    const p2 = (n) => String(n).padStart(2, "0");
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  }
+
+  function chWho(x) {
+    const bits = [];
+    bits.push(x.nickname ? x.nickname : "设备 " + x.short);
+    if (x.city) bits.push(x.city);
+    return bits.join(" · ");
+  }
+
+  function paintDots() {
+    const reqOpen = (window.__reqOpenCount || 0);
+    const dReq = $("#navReq");
+    if (dReq) { dReq.hidden = !reqOpen; dReq.textContent = reqOpen > 99 ? "99" : reqOpen; }
+
+    const repOpen = (window.__repOpenCount || 0);
+    const dRep = $("#navRep");
+    if (dRep) { dRep.hidden = !repOpen; dRep.textContent = repOpen; }
+
+    const unread = chThreads.reduce((n, x) => n + (x.unread || 0), 0);
+    const dChat = $("#navChat");
+    if (dChat) { dChat.hidden = !unread; dChat.textContent = unread > 99 ? "99" : unread; }
+  }
+
+  function renderThreads() {
+    const box = $("#chatThreads");
+    if (!box) return;
+    box.hidden = chThreads.length === 0;
+    $("#chatEmpty").hidden = chThreads.length > 0;
+    box.innerHTML = chThreads.map((x) => (
+      '<div class="ct-item' + (chCur && chCur.id === x.id ? " on" : "") + '" data-tid="' + x.id + '">' +
+        '<div class="ct-top"><span class="ct-name">' + esc(chWho(x)) + "</span>" +
+          '<span class="ct-time">' + chTime(x.lastAt) + "</span></div>" +
+        '<div class="ct-last">' + esc(x.lastBody || "（空）") + "</div>" +
+        '<div class="ct-meta"><span>' + x.count + " 条</span>" +
+          (x.ua ? "<span>" + esc(x.ua) + "</span>" : "") +
+          (x.status === "closed" ? '<span style="color:#a6afc0">已结束</span>' : "") +
+        "</div>" +
+        (x.unread ? '<span class="ct-unread">' + x.unread + "</span>" : "") +
+      "</div>"
+    )).join("");
+  }
+
+  async function loadChatThreads() {
+    const rows = await rpc("admin_chat_list", { p_key: listKey, p_limit: 200 });
+    chThreads = Array.isArray(rows) ? rows : [];
+    renderThreads();
+    paintDots();
+  }
+
+  async function openThread(id) {
+    const res = await rpc("admin_chat_fetch", { p_key: listKey, p_thread: Number(id) });
+    if (!res || res.ok === false) throw new Error((res && res.error) || "打不开");
+    chCur = res.thread;
+    const head = $("#chatMainHead");
+    head.innerHTML =
+      "<span>" + esc(chWho({ nickname: chCur.nickname, short: chCur.short, city: chCur.city })) + "</span>" +
+      '<span class="tag' + (chCur.status === "closed" ? " closed" : "") + '">' +
+        (chCur.status === "closed" ? "已结束" : "进行中") + "</span>";
+    const log = $("#chatLog");
+    const msgs = res.messages || [];
+    log.innerHTML = msgs.length
+      ? msgs.map((m) => (
+          '<div class="cm ' + (m.side === "admin" ? "admin" : "visitor") + '">' + esc(m.body) + "</div>" +
+          '<div class="cm-at">' + chClock(m.at) + "</div>"
+        )).join("")
+      : '<div class="chat-log-empty">这个会话还没有内容。</div>';
+    log.scrollTop = log.scrollHeight;
+    $("#chatSendBtn").disabled = false;
+    $("#chatCloseBtn").hidden = false;
+    $("#chatCloseBtn").textContent = chCur.status === "closed" ? "重新打开" : "结束会话";
+    await loadChatThreads();
+  }
+
+  async function sendChatReply() {
+    if (!chCur) return;
+    const input = $("#chatReplyInput");
+    const body = (input.value || "").trim();
+    if (!body) return;
+    const btn = $("#chatSendBtn");
+    btn.disabled = true;
+    try {
+      const res = await rpc("admin_chat_reply", { p_key: listKey, p_thread: chCur.id, p_body: body });
+      if (res && res.ok === false) throw new Error(res.error || "发送失败");
+      input.value = "";
+      await openThread(chCur.id);
+      toast("已回复");
+    } catch (err) {
+      onFail(err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $("#chatThreads").addEventListener("click", (e) => {
+    const it = e.target.closest(".ct-item");
+    if (!it) return;
+    openThread(it.dataset.tid).catch(onFail);
+  });
+
+  $("#chatReload").addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try { await loadChatThreads(); toast("已刷新"); } catch (err) { onFail(err); } finally { b.disabled = false; }
+  });
+
+  $("#chatSendBtn").addEventListener("click", sendChatReply);
+  $("#chatReplyInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      sendChatReply();
+    }
+  });
+
+  $("#chatCloseBtn").addEventListener("click", () => {
+    if (!chCur) return;
+    const closing = chCur.status !== "closed";
+    askConfirm(
+      closing ? "结束这个会话" : "重新打开这个会话",
+      closing
+        ? "结束之后访客不能再发消息，历史记录还在。他再发会提示「会话已关」。"
+        : "重新打开后，访客可以继续发消息。",
+      closing ? "结束" : "打开",
+      async () => {
+        const res = await rpc("admin_chat_close", { p_key: listKey, p_thread: chCur.id, p_close: closing });
+        if (res && res.ok === false) throw new Error(res.error || "操作失败");
+        await openThread(chCur.id);
+        toast(closing ? "会话已结束" : "会话已重新打开");
+      }
+    );
+  });
+
+  /* 进后台后每 25 秒刷一次未读，红点别靠手动刷新 */
+  setInterval(() => {
+    if (!listKey || $("#panel").hidden) return;
+    loadChatThreads().catch((e) => console.error("CHATLOAD", e));;
+  }, 25000);
+
+  /* 顶部标题跟着 hash 走 */
+  const startPg = (location.hash || "").replace("#", "");
+  if (startPg && PG_TITLE[startPg]) setTimeout(() => gotoPage(startPg), 60);
+
+  if (listKey) enter(listKey);
+  else $("#keyInput").focus();
+})();
+</script>
+</body>
+</html>
+
+

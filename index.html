@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小豆邀请码互助站</title>
+<meta name="description" content="社区互助：小豆邀请码共享，列表只显示遮罩，申请后由站长私发码。非官方项目。" />
+<link rel="stylesheet" href="styles.css?v=48" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="assets/favicon-192.png" />
+<meta name="theme-color" content="#dbe9ff" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="小豆邀请码互助站" />
+<meta property="og:title" content="小豆邀请码互助站 · 接力共享" />
+<meta property="og:description" content="成员把自己的小豆邀请码放进池子，别人申请后由站长私发明文。免费、纯接力，不收钱也不卖码。" />
+<meta property="og:url" content="https://wwj5.github.io/xiaodou-hub/" />
+<meta property="og:image" content="https://wwj5.github.io/xiaodou-hub/assets/share-cover-wide.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="675" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://wwj5.github.io/xiaodou-hub/assets/share-cover-wide.jpg" />
+</head>
+<body>
+<div class="wm-layer" id="wmLayer" aria-hidden="true"></div>
+<div class="bg-wash" aria-hidden="true"></div>
+
+<header class="site-head">
+  <a class="logo" href="./">
+    <span class="logo-star">✦</span>
+    <span class="logo-text">小豆互助站</span>
+  </a>
+  <div class="head-actions">
+    <button class="ghost-icon" id="refreshBtn" type="button" aria-label="刷新" title="刷新">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M20 11a8 8 0 1 0-2.6 6.2" />
+        <path d="M20 4v7h-7" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero-card">
+    <div class="hero-top">
+      <div class="avatar"><img src="assets/xiaodou-avatar.png" alt="小豆头像" /></div>
+      <div class="hero-id">
+        <p class="brand-tag">社区 · 非官方</p>
+        <h1>小豆邀请码</h1>
+        <p class="hero-sub" data-m="成员共享 · 填申请，站长私发码" data-a="成员共享 · 点一下就揭，揭完记得放回来">成员共享 · 填申请，站长私发码</p>
+      </div>
+    </div>
+
+    <div class="gift-box">
+      <div class="gift-title">
+        <span class="gift-ico">🎁</span> 邀请双方各得 1200 额度积分
+      </div>
+      <p class="gift-desc">
+        免费、纯接力：这里不收钱也不卖码。第一个码免费接，之后每接一个，就得先把自己的码放回来——
+        池子里的码，是靠大家还回来的。
+      </p>
+      <a class="gift-link" href="#" id="howOpenTop">如何获取并分享邀请码 →</a>
+    </div>
+  </section>
+
+  <section class="debts" id="debts" hidden>
+    <details open>
+      <summary>
+        <span class="debts-title">欠码公示</span>
+        <span class="debts-note" id="debtsNote"></span>
+      </summary>
+      <p class="debts-intro">
+        拿到码没放回的设备，按最后一次来访记的 IP 归属地列出来。地址只到省、IP 只留前两段，
+        放回一个码就从这张表上消失。
+      </p>
+      <ul class="debts-list" id="debtsList"></ul>
+      <p class="debts-foot">
+        IP 会漂、也会被好几个人共用，所以这张表只能看个大概，别拿着它去认人。
+      </p>
+    </details>
+  </section>
+
+  <section class="codes">
+    <div class="relay-strip" id="relayStrip" hidden>
+      <div class="relay-copy">
+        <b>接力中</b>
+        <span id="relayText">你从池子里接过码，等你有了自己的邀请码，也放回来。</span>
+      </div>
+      <button class="line-btn" id="relayShare" type="button">去接力分享</button>
+    </div>
+
+    <div class="sec-head">
+      <div>
+        <h2>社区共享的邀请码</h2>
+        <p class="sec-sub"><span data-m="码不是自动弹的：站长核对后私发给你，拿到请到小豆官方页面兑换。" data-a="点一下就出明文，自己复制好，拿到请到小豆官方页面兑换。">码不是自动弹的：站长核对后私发给你，拿到请到小豆官方页面兑换。</span><span id="unreturnedNote" hidden></span></p>
+      </div>
+      <button class="primary-btn" id="shareJump" type="button">
+        <span class="plus">＋</span> 分享邀请码
+      </button>
+    </div>
+
+    <div class="metrics">
+      <div class="metric blue">
+        <div class="metric-ico">▤</div>
+        <div>
+          <label>累计发放</label>
+          <div class="metric-val"><b id="statIssued">—</b><small>个</small></div>
+        </div>
+      </div>
+      <div class="metric green">
+        <div class="metric-ico">✔</div>
+        <div>
+          <label>池里还有码</label>
+          <div class="metric-val"><b id="statAvailable">—</b><small>个</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" id="list"></div>
+
+    <div class="empty-card" id="emptyCard" hidden>
+      <div class="empty-copy">
+        <h3>池子这会儿是空的</h3>
+        <p>不是没开放，是链子断了：拿过码的人没把自己的码放回来。你放一个进来，后面的人就接得上，池子才转得动。</p>
+        <div class="empty-actions">
+          <button class="primary-btn" id="emptyShare" type="button"><span class="plus">＋</span> 先放一个进来</button>
+          <button class="line-btn" id="emptyRequest" type="button">申请一个（有码了通知我）</button>
+        </div>
+        <p class="empty-tip" data-m="没码也能先交申请：留个联系方式，池里一有码站长就发给你，不用守着刷。" data-a="池子空了就是没人放回来。等有人放码，这儿会重新出现能揭的卡片。">没码也能先交申请：留个联系方式，池里一有码站长就发给你，不用守着刷。</p>
+      </div>
+      <svg class="empty-art" viewBox="0 0 120 92" fill="none" aria-hidden="true">
+        <circle cx="46" cy="40" r="27" stroke="#2f65e3" stroke-width="2.2" opacity=".55" />
+        <ellipse cx="46" cy="40" rx="27" ry="11" stroke="#2f65e3" stroke-width="1.6" opacity=".35" />
+        <ellipse cx="46" cy="40" rx="11" ry="27" stroke="#2f65e3" stroke-width="1.6" opacity=".35" />
+        <circle cx="76" cy="56" r="15" stroke="#2f65e3" stroke-width="2.4" />
+        <path d="M87 67l10 10" stroke="#2f65e3" stroke-width="3.2" stroke-linecap="round" />
+        <circle cx="30" cy="22" r="2.2" fill="#2f65e3" opacity=".4" />
+        <circle cx="96" cy="30" r="3" fill="#2f65e3" opacity=".25" />
+      </svg>
+    </div>
+
+    <div class="history">
+      <div class="history-head">
+        <h3>领取记录</h3>
+        <span class="history-note" id="historyNote">最近被发出去的码</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+
+  <section class="rules" id="rules">
+    <h2>如何获取并分享邀请码</h2>
+    <p class="rules-intro" data-m="先从池子申请一个码，等自己的邀请码出来，再放回一个。就这么接力，池子才是活的。" data-a="池子里有码就点一下揭走，等自己的邀请码出来，再放回一个。就这么接力，池子才是活的。">先从池子申请一个码，等自己的邀请码出来，再放回一个。就这么接力，池子才是活的。</p>
+    <button class="primary-btn rules-open" id="howOpen" type="button"><span class="plus">＋</span> 看完整说明（7 步 + 免责）</button>
+  </section>
+
+  <footer class="site-foot">
+    <div class="foot-links">
+      <a href="#" id="footHow">使用说明</a>
+      <a href="#" id="footDisclaimer">免责声明</a>
+      <a href="assets/share-cover-wide.jpg" target="_blank" rel="noopener">分享海报</a>
+      <a href="assets/promo-poster.jpg" target="_blank" rel="noopener">扫码海报</a>
+      <a class="foot-link" href="admin.html">管理入口</a>
+    </div>
+    <p>社区共建 · 邀请码由成员共享 · 不收钱也不卖码</p>
+    <p class="foot-wm" id="footWm">水印就是这个意思：<b>自觉回填邀请码</b> · 拿码不回就限制设备</p>
+    <p class="foot-privacy">本站会记录设备编号、IP 归属地（只到城市）和浏览器类型，只用于识别欠码设备，详见「使用说明」。</p>
+    <p class="foot-contact">联系开发者：<a href="mailto:3091188586@qq.com">3091188586@qq.com</a></p>
+  </footer>
+</main>
+
+<div class="chat-dock" id="chatDock">
+  <button class="chat-fab" id="chatBtn" type="button" aria-label="联系站长">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.9 9.9 0 0 1-3.4-.6L3 21l1.7-4.6A8.3 8.3 0 0 1 3.5 11 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/>
+    </svg>
+    <span class="chat-badge" id="chatBadge" hidden>1</span>
+  </button>
+
+  <div class="chat-panel" id="chatPanel" hidden>
+    <div class="chat-head">
+      <div>
+        <b>联系站长</b>
+        <span>不一定在线，看到就回</span>
+      </div>
+      <button class="chat-x" id="chatClose" type="button" aria-label="收起">×</button>
+    </div>
+    <div class="chat-body" id="chatList">
+      <div class="chat-hello">
+        有问题直接发：码怎么用、为什么被限制、申请一直没回、想放码放不进去，都行。<br />
+        急事也可以发邮件，页脚有地址。
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <textarea id="chatInput" rows="1" maxlength="500" placeholder="说点什么…"></textarea>
+      <button class="chat-send" id="chatSend" type="button">发送</button>
+    </div>
+    <p class="chat-err" id="chatErr" hidden></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<div class="modal" id="noticeModal" hidden>
+  <div class="modal-card compact">
+    <div class="modal-head">
+      <h3>接力说明（公告）</h3>
+      <button class="icon-btn" id="noticeClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-note">这个站不收钱、不卖码，也不带货。码全靠成员一个接一个放回来，靠的就是诚信。</p>
+    <div class="notice-body">
+      <p data-m="你从池子申请一个码，等自己的邀请码出来，也放一个回来。一个码只发一个人，发到你手上就是你的，别人再申请就没有了。" data-a="你从池子点一下拿走一个码，等自己的邀请码出来，也放一个回来。一个码只拿一次，拿走就是你的，别人再来就没了。">你从池子申请一个码，等自己的邀请码出来，也放一个回来。一个码只发一个人，发到你手上就是你的，别人再申请就没有了。</p>
+      <p>之所以较真这一件事，是不想让任何人为了进小豆去花钱买码。你放回来的这一个，就是下一个陌生人免费进门的机会；大家都不放，池子空了，后面的人就真的没得用。</p>
+    </div>
+    <div class="notice-hard">
+      <p><b>再说两句硬的：</b>这里的码只送不卖，谁要是拿它去收钱，就是砸了所有人的锅。</p>
+      <p>拿了不回填，等于把下一个人的门堵上。省不下几个钱，丢的是自己的脸面。素质高一点，别做那种拿完就走、还觉得自己精明的小人；真想干成点事的人，不会连一个码都舍不得放回来。</p>
+      <p>不会填不是借口，四步就在下面；拿了码一直不放回来的设备会被限制（放回来自动解除），别拿完就走、也别一声不吭。</p>
+    </div>
+    <p class="notice-more">不知道码在哪复制、回填点哪个？<a href="#" id="noticeHow">看 4 步说明 →</a></p>
+    <label class="notice-check">
+      <input id="noticeToday" type="checkbox" />
+      <span>今天不再显示这个公告</span>
+    </label>
+    <div class="modal-actions">
+      <button class="primary-btn" id="noticeGo" type="button">去回填邀请码</button>
+      <button class="line-btn" id="noticeOk" type="button">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="howModal" hidden>
+  <div class="modal-card how">
+    <div class="modal-head">
+      <h3>如何获取并分享邀请码</h3>
+      <button class="icon-btn" id="howClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <p class="modal-note">先从池子申请一个码，等自己的邀请码出来，再放回一个。就这么接力，池子才是活的。</p>
+
+    <div class="how-cols">
+      <div class="rules-block">
+        <h3><em>1</em>先拿一个（免费，不用注册）</h3>
+        <div class="rules-steps">
+          <div class="rd"><span>1</span><div><b data-m="点「申请这个码」" data-a="点「点击揭晓」">点「申请这个码」</b><p data-m="列表只显示遮罩，填个能联系上的方式，站长核对后把码私发给你；一个码只给一个人。" data-a="列表只显示遮罩，点一下就把明文给你，一个码只给一个人；揭完记得放回来。">列表只显示遮罩，填个能联系上的方式，站长核对后把码私发给你；一个码只给一个人。</p></div></div>
+          <div class="rd"><span>2</span><div><b>复制明文</b><p>用复制按钮存下来，别带空格或换行。</p></div></div>
+          <div class="rd"><span>3</span><div><b>去小豆 App 填</b><p>应用商店搜「小豆」下载，登录时填这个码，验证通过就能用。</p></div></div>
+        </div>
+      </div>
+
+      <div class="rules-block">
+        <h3><em>2</em>再把自己的码放回来</h3>
+        <div class="rules-steps">
+          <div class="rd"><span>1</span><div><b>打开个人页</b><p>小豆 App 底部最右侧的人形图标。</p></div></div>
+          <div class="rd"><span>2</span><div><b>进设置找邀请入口</b><p>点右上角齿轮，找到「邀请好友体验小豆」。</p></div></div>
+          <div class="rd"><span>3</span><div><b>复制码或链接</b><p>邀请码、官方邀请链接都行，链接会自动解析出码。</p></div></div>
+          <div class="rd"><span>4</span><div><b>回本站点提交</b><p>点「分享邀请码」粘进去提交，队列里的人揭晓就能拿到。</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-note">
+      <p><b>关于本站：</b>社区互助项目，与小豆官方没有隶属关系、也没有获得授权。码由成员自行分享，有效性请自行判断，别转卖、别大量转载。</p>
+      <p><b>关于接力：</b><span data-m="欠着码不还的设备会被限制申请，还上之后自动解除；首页的「欠码公示」就列着这些设备大概在哪个城市、用什么设备来的。" data-a="欠着码不还的设备会被限制再拿码，还上之后自动解除；首页的「欠码公示」就列着这些设备大概在哪个城市、用什么设备来的。">欠着码不还的设备会被限制申请，还上之后自动解除；首页的「欠码公示」就列着这些设备大概在哪个城市、用什么设备来的。</span></p>
+      <p><b>关于记录：</b>本站不要求注册，但会在你发码、申请、揭码或打开页面时记一笔：设备指纹（浏览器随机生成的编号）、访问 IP 的归属地（只到城市）、浏览器和设备类型。用途只有两个——认出是谁欠着码、防止有人换着设备反复拿。完整 IP 只在后台留档、不对外展示，首页公示只到「城市 + IP 前两段」。不想被记就不用这个站。</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="primary-btn" id="howGo" type="button">去回填邀请码</button>
+      <button class="line-btn" id="howOk" type="button">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="shareModal" hidden>
+  <div class="modal-card compact">
+    <div class="modal-head">
+      <h3>分享邀请码</h3>
+      <button class="icon-btn" id="shareClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <form class="modal-body" id="shareForm" autocomplete="off">
+      <div class="field">
+        <label for="codeInput">邀请码或官方邀请链接</label>
+        <input id="codeInput" name="code" placeholder="6 位字母+数字，如 A1B2C9" spellcheck="false" maxlength="400" />
+      </div>
+      <p class="modal-note">只收小豆 App 里的 6 位邀请码，必须字母和数字都有：全字母、全数字、5 位、3 个字母或 3 个数字连在一起的、含 91/78/13/27 的一律不收。填错的、别人用过的、已被下架的码都不算回填，限制不会解除。</p>
+      <p class="form-error" id="shareError" hidden></p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="shareSubmit" type="submit">提交邀请码</button>
+        <button class="line-btn" id="shareCancel" type="button">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="requestModal" hidden>
+  <div class="modal-card compact">
+    <div class="modal-head">
+      <h3>申请一个码</h3>
+      <button class="icon-btn" id="requestClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">
+        码不是自动弹出来的：填个能联系上的方式，站长核对后把码私发给你。
+        接过码没还的，先把码放回来再来申请。
+      </p>
+      <div class="field">
+        <label for="reqContact">怎么联系你（必填）</label>
+        <input id="reqContact" placeholder="微信 / QQ / 邮箱，如 wuhao_2024" spellcheck="false" maxlength="80" />
+      </div>
+      <div class="field">
+        <label for="reqNote">想说的话（可不填）</label>
+        <input id="reqNote" placeholder="比如：学生，拿到码会马上把自己的放回来" maxlength="200" />
+      </div>
+      <p class="form-error" id="reqError" hidden></p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="reqSubmit" type="button">提交申请</button>
+        <button class="line-btn" id="requestCancel" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="relayModal" hidden>
+  <div class="modal-card compact">
+    <div class="modal-head">
+      <h3>拿到了，接力一下</h3>
+      <button class="icon-btn" id="relayClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <p class="relay-code" id="relayCode">—</p>
+    <p class="modal-note" id="relayNote">
+      免费纯接力：码是别人接给你的，不是卖的。等你自己的邀请码下来了，
+      也放回池子里，下一个人才能接得上。
+    </p>
+    <div class="modal-actions">
+      <button class="primary-btn" id="relayNow" type="button">现在去分享</button>
+      <button class="line-btn" id="relayLater" type="button">等我拿到码再来</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="feedbackModal" hidden>
+  <div class="modal-card compact">
+    <div class="modal-head">
+      <h3>反馈问题</h3>
+      <button class="icon-btn" id="feedbackClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="feedbackReason">原因</label>
+        <select id="feedbackReason">
+          <option value="invalid">邀请码无效</option>
+          <option value="used">已经被别人用掉</option>
+          <option value="wrong_info">信息不对（次数/描述）</option>
+          <option value="other">其他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="feedbackNote">补充说明（可选，最多 300 字）</label>
+        <textarea id="feedbackNote" rows="3" maxlength="300"></textarea>
+      </div>
+      <p class="form-error" id="feedbackError" hidden></p>
+      <div class="modal-actions">
+        <button class="primary-btn" id="feedbackSubmit" type="button">提交</button>
+        <button class="line-btn" id="feedbackCancel" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js?v=48"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
